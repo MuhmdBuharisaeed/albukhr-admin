@@ -1,0 +1,16 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const dashboard = fs.readFileSync(path.join(root, 'js/admin-dashboard.js'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'css/external-project-funding.css'), 'utf8');
+assert.match(dashboard, /\["External Funding Structure"/);
+assert.match(dashboard, /\["super_admin","approval_admin"\],"admin-external-funding\.html"/);
+assert.match(dashboard, /External Custody Profiles/);
+assert.match(dashboard, /Contributor Funding Assessment/);
+assert.match(css, /\.hero/);
+assert.match(css, /\.facts/);
+assert.match(css, /\.item-grid/);
+assert.match(css, /@media\(max-width:520px\)/);
+console.log('PASS: External Funding module is routed to the existing Mainnet Admin page for Super Admin and Approval Admin; shared workspace stylesheet is packaged.');
