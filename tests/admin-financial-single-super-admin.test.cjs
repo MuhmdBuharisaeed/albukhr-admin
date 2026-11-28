@@ -6,7 +6,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'admin-security.html'), 'utf8');
 const js = fs.readFileSync(path.join(root, 'js/admin-security.js'), 'utf8');
-const migration = fs.readFileSync(path.resolve(__dirname, '../../albukhr-api/database/migrations/20261128110000_mainnet_financial_control_single_super_admin_fallback_v1.sql'), 'utf8');
+const migration = fs.readFileSync(path.resolve(__dirname, '../../albukhr-api/database/migrations/20261128185639_mainnet_financial_control_single_super_admin_fallback_v1.sql'), 'utf8');
 
 test('Admin Security page describes both authorization modes', () => {
   assert.match(html, /single- or dual-Super-Admin authorization/i);
