@@ -33,6 +33,7 @@ function render(a,m){
     ["Finance","Administrative finance oversight.",["super_admin","finance_admin"],"admin-module.html?module=finance"],
     ["Internal Projects","Internal project scope administration.",["super_admin","internal_admin"],"admin-module.html?module=internal"],
     ["External Projects","External project scope administration.",["super_admin","external_admin"],"admin-external-projects.html"],
+    ["External Funding Structure","Review itemized External Mainnet funding plans, run server-side assessments and record capital decisions after due-diligence and risk gates.",["super_admin","approval_admin"],"admin-external-funding.html"],
     ["External Custody Profiles","Start and govern External custody profiles after approved funding, due diligence and risk gates are ready.",["super_admin","approval_admin"],"admin-external-custody-profile.html"],
     ["Pi dApp Service Queue","Review dApp service requests, inspect quote/payment/audit history, update request status, and issue PI quotes. Pi payments remain separately disabled until approved.",["super_admin","external_admin"],"admin-dapp-service-queue-v2.html"]
   ];
