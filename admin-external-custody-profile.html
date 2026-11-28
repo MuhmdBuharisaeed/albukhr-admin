@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#087a3e">
+<meta name="robots" content="noindex,nofollow">
+<title>ALBUKHR — External Custody Profile Governance</title>
+<link rel="stylesheet" href="css/admin-module.css">
+<link rel="stylesheet" href="css/admin-external-custody-profile.css?v=20261128-e436">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="js/core/environment-core.js" defer></script>
+<script src="js/core/supabase-core.js" defer></script>
+<script src="js/core/supabase-admin-auth.js" defer></script>
+<script src="js/admin-external-custody-profile.js?v=20261128-e436" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="admin-dashboard.html">
+    <img src="images/file_00000000064c7246ae2d8ac819ddf9fc.png" alt="ALBUKHR">
+    <span><b>ALBUKHR</b><small>ADMINISTRATION</small></span>
+  </a>
+  <div class="actions"><span>MAINNET</span><button id="logoutButton" type="button">Sign out</button></div>
+</header>
+<main>
+  <nav class="back"><a href="admin-dashboard.html">← Admin Control Center</a></nav>
+  <section class="hero">
+    <div>
+      <small>MAINNET • EXTERNAL PROJECT GOVERNANCE</small>
+      <h1>External Custody Profile</h1>
+      <p>Create and govern a custody profile only after the converted External project has an approved funding plan, verified due diligence and verified risk assessment. Custody records are evidence and readiness controls only; this page never moves PI.</p>
+    </div>
+    <strong id="securityState">VERIFYING</strong>
+  </section>
+  <div id="pageStatus" class="status" role="status" aria-live="polite">Verifying Mainnet Admin session and AAL2...</div>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <div><h2>Converted External Projects</h2><p>Only approved/active External projects linked to converted Mainnet applications are listed.</p></div>
+      <button id="refreshButton" class="secondary" type="button">Refresh</button>
+    </div>
+    <label class="project-picker" for="projectSelect">Select External project</label>
+    <select id="projectSelect" disabled><option value="">Loading authorized External projects...</option></select>
+  </section>
+
+  <section id="projectWorkspace" hidden>
+    <section class="summary-grid">
+      <article class="summary-card"><span>External project</span><b id="projectName">—</b><small id="projectCode">—</small></article>
+      <article class="summary-card"><span>Application</span><b id="applicationCode">—</b><small id="applicationStatus">—</small></article>
+      <article class="summary-card"><span>Project status</span><b id="projectStatus">—</b><small>MAINNET</small></article>
+      <article class="summary-card"><span>Custody profile</span><b id="profileStatus">NOT STARTED</b><small id="profileVersion">No profile version</small></article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading"><div><h2>Prerequisite gates</h2><p>All three governance gates must be current before custody profile creation.</p></div><span id="gateDecision" class="tag warning">CHECKING</span></div>
+      <div class="gate-grid">
+        <article class="gate" id="fundingGate"><span>Approved funding plan</span><b id="fundingState">—</b><small id="fundingDetail">—</small></article>
+        <article class="gate" id="ddGate"><span>Due diligence</span><b id="ddState">—</b><small id="ddDetail">—</small></article>
+        <article class="gate" id="riskGate"><span>Risk assessment</span><b id="riskState">—</b><small id="riskDetail">—</small></article>
+      </div>
+      <div id="startBlockers" class="blocker-list"></div>
+      <div class="action-row"><button id="startButton" class="primary" type="button" hidden>Start custody review</button><a href="admin-financial-custody.html" class="secondary-link">Open Global Custody Workspace</a></div>
+      <p class="boundary-note">Starting this review creates only an External custody profile and its control checklist. It does not register an account, assert a balance, verify evidence, approve funding or move PI.</p>
+    </section>
+
+    <section id="profileWorkspace" hidden>
+      <section class="panel">
+        <div class="panel-heading"><div><h2>Custody configuration</h2><p>Define whether custody is required and which operating model applies. ALBUKHR Mainnet External custody is PI-only.</p></div><span class="tag">GLOBAL EXTERNAL REVIEWER</span></div>
+        <form id="configurationForm" class="form-grid" novalidate>
+          <label>Custody requirement<select name="custody_requirement" id="custodyRequirement" required><option value="required">Required</option><option value="not_required">Not required</option></select></label>
+          <label>Custody model<select name="custody_model" id="custodyModel" required><option value="escrow">Escrow</option><option value="segregated_custody">Segregated custody</option><option value="controlled_release">Controlled release</option><option value="third_party_custodian">Third-party custodian</option><option value="not_applicable">Not applicable</option></select></label>
+          <label>Asset code<input name="asset_code" value="PI" readonly></label>
+          <label>Custody provider / arrangement<input name="custody_provider" maxlength="200" placeholder="Institution, wallet control or custody arrangement"></label>
+          <label>Custody reference<input name="custody_reference" maxlength="300" placeholder="Reference for the declared custody arrangement"></label>
+          <label>Public custody account address<input name="custody_account_address" maxlength="300" placeholder="Public address only; never enter a secret key"></label>
+          <div class="form-actions span-all"><button id="saveConfiguration" class="primary" type="submit">Save custody configuration</button></div>
+        </form>
+        <div class="notice warning"><b>Changing configuration resets custody-control assessments.</b><span>Any previous control decisions on this profile return to not assessed/not applicable. A fresh review is required.</span></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading"><div><h2>Custody controls</h2><p>Record an evidence-backed decision for each active control in EXTERNAL_CUSTODY_V1.</p></div><span id="controlCount" class="tag">0 controls</span></div>
+        <div id="controlList" class="control-list"><div class="empty">No custody controls loaded.</div></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading"><div><h2>Complete custody review</h2><p>The server reevaluates funding, due diligence, risk, controls and Global Custody readiness. Completion may return READY or BLOCKED.</p></div><span class="tag">SERVER EVALUATION</span></div>
+        <form id="completeForm" class="form-grid" novalidate>
+          <label class="span-all">Reviewer summary<textarea name="summary" id="completionSummary" rows="3" minlength="10" maxlength="2000" required placeholder="Summarize the custody determination, evidence review and remaining conditions (10–2,000 characters)."></textarea></label>
+          <div class="form-actions span-all"><button id="completeButton" class="primary" type="submit">Evaluate and complete custody review</button></div>
+        </form>
+        <div id="completionResult" class="readiness-block" aria-live="polite"></div>
+      </section>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading"><div><h2>Global Custody hand-off</h2><p>After the profile is started, Finance &amp; Treasury can register accounts and link only fully verified PI custody accounts from the Global Custody workspace.</p></div></div>
+      <a class="primary-link" href="admin-financial-custody.html">Open Global Custody Workspace</a>
+    </section>
+  </section>
+  <footer class="boundary-note">ALBUKHR MAINNET ONLY • External project scope • AAL2 global reviewer gate • Append-only audit events • No A2U, payment, payout, withdrawal, liquidity transfer or wallet movement.</footer>
+</main>
+</body>
+</html>
