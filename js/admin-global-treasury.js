@@ -169,16 +169,39 @@
 
   function renderWalletState(wallet) {
     const address = wallet.wallet_address;
-    if (wallet.state === "verified" && address) {
-      $("walletStateHeading").textContent = "Receiving wallet verified";
-      $("walletStateText").textContent = address;
-      $("walletStateHeading").className = "good";
-      document.querySelector(".state-pill").textContent = "VERIFIED";
-      document.querySelector(".state-pill").className = "state-pill pending";
+    const state = String(wallet.status || "").toLowerCase();
+    const pill = document.querySelector(".state-pill");
+    const heading = $("walletStateHeading");
+    const text = $("walletStateText");
+    heading.className = "";
+    pill.className = "state-pill pending";
+
+    if (state === "active" && address) {
+      heading.textContent = "Global receiving wallet active";
+      text.textContent = address;
+      heading.className = "good";
+      pill.textContent = "ACTIVE";
+      pill.className = "state-pill active";
+    } else if (state === "candidate") {
+      heading.textContent = "Candidate awaiting independent verification";
+      text.textContent = wallet.message || "A candidate address is recorded, but is not approved for payment routing.";
+      pill.textContent = "CANDIDATE";
+    } else if (state === "verified") {
+      heading.textContent = "Verified — Governance activation pending";
+      text.textContent = wallet.message || "Independent verification is complete; Governance activation is still required.";
+      pill.textContent = "VERIFIED";
+    } else if (state === "rejected") {
+      heading.textContent = "Latest wallet candidate rejected";
+      text.textContent = wallet.message || "A new candidate version is required.";
+      pill.textContent = "REJECTED";
+    } else if (state === "retired") {
+      heading.textContent = "Latest wallet version retired";
+      text.textContent = wallet.message || "A new verified and approved version is required.";
+      pill.textContent = "RETIRED";
     } else {
-      $("walletStateHeading").textContent = "Not verified in Stage 1A";
-      $("walletStateText").textContent = wallet.message || "A shared receiving-wallet registry has not been implemented in this read-only stage. No wallet is selected, registered or activated here.";
-      document.querySelector(".state-pill").textContent = "NOT VERIFIED";
+      heading.textContent = "No active Global Receiving Wallet";
+      text.textContent = wallet.message || "No Mainnet receiving-wallet candidate has been registered.";
+      pill.textContent = "NOT ACTIVE";
     }
   }
 
