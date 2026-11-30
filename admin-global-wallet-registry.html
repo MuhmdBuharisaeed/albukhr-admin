@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#087a3e">
+  <meta name="robots" content="noindex,nofollow">
+  <title>ALBUKHR — Global Receiving Wallet Registry</title>
+  <link rel="stylesheet" href="css/admin-module.css">
+  <link rel="stylesheet" href="css/admin-global-wallet-registry.css?v=20261130-stage1d">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="js/core/environment-core.js" defer></script>
+  <script src="js/core/supabase-core.js" defer></script>
+  <script src="js/core/supabase-admin-auth.js" defer></script>
+  <script src="js/admin-global-wallet-registry.js?v=20261130-stage1d" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="admin-dashboard.html">
+      <img src="images/file_00000000064c7246ae2d8ac819ddf9fc.png" alt="ALBUKHR">
+      <span><b>ALBUKHR</b><small>ADMINISTRATION</small></span>
+    </a>
+    <div class="actions"><span>MAINNET</span><button id="logoutButton" type="button">Sign out</button></div>
+  </header>
+
+  <main>
+    <nav class="back-links">
+      <a href="admin-global-treasury.html">← Global Treasury Workspace</a>
+      <a href="admin-dashboard.html">Admin Control Center</a>
+    </nav>
+
+    <section class="hero">
+      <div>
+        <small>MAINNET • CONTROLLED WALLET REGISTRY</small>
+        <h1>Global Receiving Wallet Registry</h1>
+        <p>Register one public Mainnet Pi U2A receiving address, record independent evidence, and require separate Governance activation. This workflow changes registry records only; it does not move Pi or configure payment gateways.</p>
+      </div>
+      <strong id="securityState">VERIFYING</strong>
+    </section>
+
+    <div id="pageStatus" class="status" role="status" aria-live="polite">Verifying Mainnet Admin session and AAL2...</div>
+
+    <section class="wallet-card panel" aria-labelledby="activeWalletHeading">
+      <div>
+        <span class="eyebrow">CURRENT GLOBAL RECEIVING WALLET</span>
+        <h2 id="activeWalletHeading">Checking registry...</h2>
+        <p id="activeWalletText">No address is assumed or configured by this page.</p>
+      </div>
+      <span id="activeWalletBadge" class="state-pill pending">CHECKING</span>
+    </section>
+
+    <section class="panel" id="candidatePanel">
+      <div class="panel-heading">
+        <div><h2>Submit a wallet candidate</h2><p>Available to Super Admin or global Finance/Treasury authority. A candidate is not active and cannot authorize payment routing.</p></div>
+      </div>
+      <div id="submitPermission" class="permission-note">Checking submission authority...</div>
+      <form id="candidateForm" class="form-grid" autocomplete="off">
+        <label class="span-2">Public Mainnet Pi receiving address
+          <input id="walletAddress" type="text" inputmode="text" maxlength="300" placeholder="Paste the public wallet address" required>
+        </label>
+        <label>Verification method
+          <select id="verificationMethod" required>
+            <option value="">Select method</option>
+            <option value="pi_wallet_control_evidence">Pi Wallet control evidence</option>
+            <option value="signed_wallet_challenge">Signed wallet challenge</option>
+            <option value="approved_custodian_confirmation">Approved custodian confirmation</option>
+            <option value="other_authoritative_evidence">Other authoritative evidence</option>
+          </select>
+        </label>
+        <label>Evidence reference
+          <input id="candidateEvidence" type="text" maxlength="1500" placeholder="Evidence URL or controlled document reference" required>
+        </label>
+        <label class="span-2">Evidence SHA-256 (optional)
+          <input id="candidateHash" type="text" maxlength="64" pattern="[0-9a-fA-F]{64}" placeholder="64-character SHA-256 digest">
+        </label>
+        <label class="span-2">Reason for submission
+          <textarea id="candidateReason" rows="3" maxlength="1500" placeholder="Explain why this address is proposed as the Mainnet global receiving wallet" required></textarea>
+        </label>
+        <label class="span-2">Supersedes an earlier retired/rejected version (optional)
+          <input id="supersedesId" type="text" maxlength="36" placeholder="Registry record UUID, or leave blank for first version">
+        </label>
+        <div class="form-actions span-2"><button id="submitCandidateButton" type="submit" disabled>Submit candidate</button></div>
+      </form>
+      <p class="safety-note">The method field records the evidence type only; it does not run an automatic signature test. The independent reviewer must validate the referenced evidence. Never enter a seed phrase, private key, passphrase or wallet recovery code. Only the public receiving address and non-secret evidence reference belong here.</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <div><h2>Registry versions</h2><p>Every version remains auditable. Only one Mainnet PI U2A receiving-wallet version can be active at a time.</p></div>
+        <button id="refreshButton" class="secondary" type="button" disabled>Refresh</button>
+      </div>
+      <div id="registryRecords" class="record-list"><div class="empty">Waiting for authorized registry data...</div></div>
+      <div id="registryActionPanel" class="action-panel" hidden>
+        <h3 id="selectedRecordTitle">Selected registry version</h3>
+        <p id="selectedRecordSummary"></p>
+        <div id="actionPermission" class="permission-note"></div>
+        <label id="actionReasonLabel">Action reason
+          <textarea id="actionReason" rows="3" maxlength="1500" placeholder="Provide the reason for this registry action"></textarea>
+        </label>
+        <label id="actionEvidenceLabel" hidden>Independent verification evidence reference
+          <input id="actionEvidence" type="text" maxlength="1500" placeholder="Evidence reference for independent wallet verification">
+        </label>
+        <div class="action-buttons">
+          <button id="verifyButton" type="button" class="secondary" hidden>Mark independently verified</button>
+          <button id="activateButton" type="button" hidden>Activate wallet</button>
+          <button id="rejectButton" type="button" class="danger" hidden>Reject candidate</button>
+          <button id="retireButton" type="button" class="danger" hidden>Retire active wallet</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading"><div><h2>Registry audit history</h2><p>Append-only lifecycle events returned by the trusted Mainnet RPC.</p></div></div>
+      <div id="registryEvents" class="event-list"><div class="empty">No registry events are recorded.</div></div>
+    </section>
+
+    <section class="notice">
+      <b>Financial safety boundary</b>
+      <span>Activating a registry record does not automatically enable Core, Internal or External payment gateways. Gateway integration requires a separate reviewed deployment. Reward Reserve and WLR remain separate project-scoped custody accounts. This page does not create payments, write project ledgers, transfer funds, activate projects, enable withdrawals or initiate A2U payouts.</span>
+    </section>
+    <footer class="boundary-note">ALBUKHR Mainnet only • AAL2 required • Global financial-control roles • Separate submit / verify / governance activation • No Testnet access</footer>
+  </main>
+</body>
+</html>
