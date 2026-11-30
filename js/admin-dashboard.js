@@ -30,6 +30,7 @@ function render(a,m){
     ["Contributor Project Approvals","Review Contributor-owned Internal Projects submitted to Mainnet governance.",["super_admin","approval_admin"],"admin-contributor-projects.html"],
     ["Contributor Funding Assessment","Review itemized Contributor Internal funding plans, approve validated capital requirements, and route them to the server-controlled liquidity assessment.",["super_admin","approval_admin","finance_admin","internal_admin"],"admin-internal-funding-assessment.html"],
     ["Contributor Internal Lifecycle","Internal Project treasury, contract readiness and activation.",["super_admin","approval_admin","finance_admin"],"admin-internal-lifecycle.html"],
+    ["Global Treasury","Read-only Mainnet oversight for Core, Internal and External project ledgers, receiving-wallet status and dedicated reserve custody.",["super_admin","finance_admin"],"admin-global-treasury.html"],
     ["Finance","Administrative finance oversight.",["super_admin","finance_admin"],"admin-module.html?module=finance"],
     ["Internal Projects","Internal project scope administration.",["super_admin","internal_admin"],"admin-module.html?module=internal"],
     ["External Projects","External project scope administration.",["super_admin","external_admin"],"admin-external-projects.html"],
