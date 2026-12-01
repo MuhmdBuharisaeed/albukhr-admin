@@ -1,19 +1,98 @@
-<!doctype html><html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#087a3e"><meta name="robots" content="noindex,nofollow">
-<title>ALBUKHR — Core Treasury & Activation</title>
-<link rel="stylesheet" href="css/admin-core-treasury.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-<script src="js/core/environment-core.js" defer></script>
-<script src="js/core/supabase-core.js" defer></script>
-<script src="js/core/supabase-admin-auth.js" defer></script>
-<script src="js/admin-core-treasury.js" defer></script></head><body>
-<header class="topbar"><a class="brand" href="admin-dashboard.html"><img src="images/file_00000000064c7246ae2d8ac819ddf9fc.png" alt="ALBUKHR"><span><b>ALBUKHR</b><small>ADMINISTRATION</small></span></a><div class="actions"><span>MAINNET</span><button id="logoutButton">Sign out</button></div></header>
-<main><nav class="back"><a href="admin-dashboard.html">← Admin Control Center</a></nav>
-<section class="hero"><div><small>MAINNET CORE FINANCE</small><h1>Treasury & Activation</h1><p>Configure Core Project treasury and activate investment eligibility only after verified liquidity meets the configured requirement.</p></div><strong id="securityState">Verifying security...</strong></section>
-<div id="pageStatus" class="status"></div>
-<section class="summary"><article><span>Authorization</span><b id="authorization">CHECKING</b></article><article><span>Core Projects</span><b id="recordCount">0</b></article><article><span>Security</span><b id="mfaStatus">CHECKING</b></article></section>
-<section id="deniedPanel" class="panel hidden"><h2>Access denied</h2><p>This module requires an authorized Mainnet administrator and AAL2.</p></section>
-<section id="workspace" class="panel hidden"><div class="panel-head"><div><h2>Core Projects</h2><p>All financial writes use database-authoritative RPCs.</p></div><button id="refreshButton">Refresh</button></div><div id="projects" class="projects"></div></section>
-<section class="notice"><b>Security boundary</b><span>Activation is blocked by the database unless treasury is configured and verified liquidity is at least required liquidity.</span></section>
-</main></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#087a3e">
+  <meta name="robots" content="noindex,nofollow">
+  <title>ALBUKHR — Core Treasury Configuration</title>
+  <link rel="stylesheet" href="css/admin-core-treasury.css?v=20261201-core-global-treasury-v1">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="js/core/environment-core.js" defer></script>
+  <script src="js/core/supabase-core.js" defer></script>
+  <script src="js/core/supabase-admin-auth.js" defer></script>
+  <script src="js/admin-core-treasury.js?v=20261201-core-global-treasury-v1" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="admin-dashboard.html">
+      <img src="images/file_00000000064c7246ae2d8ac819ddf9fc.png" alt="ALBUKHR">
+      <span><b>ALBUKHR</b><small>ADMINISTRATION</small></span>
+    </a>
+    <div class="top-actions">
+      <span class="network-pill">MAINNET</span>
+      <button id="logoutButton" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <main>
+    <nav class="back-links" aria-label="Workspace navigation">
+      <a href="admin-dashboard.html">← Admin Control Center</a>
+      <a href="admin-core-lifecycle.html">Core Project Lifecycle</a>
+    </nav>
+
+    <section class="hero">
+      <div>
+        <span class="eyebrow">MAINNET • CORE FINANCIAL GOVERNANCE</span>
+        <h1>Core Treasury Configuration</h1>
+        <p>Configure each Core Project against the single approved Global Receiving Wallet while keeping every project's treasury ledger separate.</p>
+      </div>
+      <strong id="securityState">VERIFYING ADMIN SESSION</strong>
+    </section>
+
+    <div id="pageStatus" class="status" role="status" aria-live="polite">Verifying Mainnet Admin session and AAL2...</div>
+
+    <section class="wallet-panel panel" aria-labelledby="walletHeading">
+      <div class="wallet-heading">
+        <div>
+          <span class="eyebrow">GLOBAL RECEIVING WALLET</span>
+          <h2 id="walletHeading">Checking registry status...</h2>
+          <p id="walletText">The Core treasury configuration is gated by the independently verified and Governance-activated Mainnet receiving wallet.</p>
+        </div>
+        <span id="walletBadge" class="state-pill pending">CHECKING</span>
+      </div>
+      <div id="walletAddressWrap" class="wallet-address" hidden>
+        <span>Active public receiving address</span>
+        <code id="walletAddress"></code>
+        <small id="walletVersion"></small>
+      </div>
+      <div class="wallet-actions">
+        <a class="secondary-link" href="admin-global-wallet-registry.html">Open Global Wallet Registry</a>
+        <a class="secondary-link" href="admin-global-treasury.html">Open Global Treasury</a>
+      </div>
+    </section>
+
+    <section class="summary-grid" aria-label="Core treasury summary">
+      <article class="summary-card"><span>Core Projects</span><b id="coreProjectCount">—</b><small>Mainnet Core slots 1–7</small></article>
+      <article class="summary-card"><span>Treasury configured</span><b id="configuredCount">—</b><small>Project-specific ledger adapters</small></article>
+      <article class="summary-card"><span>Liquidity ready</span><b id="liquidityReadyCount">—</b><small>Verified adapter balance meets requirement</small></article>
+      <article class="summary-card"><span>Activation ready</span><b id="activationReadyCount">—</b><small>Separate Core lifecycle gate</small></article>
+    </section>
+
+    <section class="panel project-panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Seven Core Project Treasuries</h2>
+          <p>Wallet selection is inherited from the global registry. Only the required liquidity target is configured per project.</p>
+        </div>
+        <button id="refreshButton" class="secondary-button" type="button" disabled>Refresh</button>
+      </div>
+      <div id="projects" class="projects-list">
+        <div class="empty-state">Waiting for authorized Mainnet Core Treasury data...</div>
+      </div>
+    </section>
+
+    <section class="notice warning-notice">
+      <b>Funding gateway is not yet enabled</b>
+      <span>This workspace does not accept Core liquidity payments. The Core U2A liquidity API and binding-aware Core liquidity settlement must be completed before any Core liquidity funding is accepted. Do not use an unrelated project wallet or test payment.</span>
+    </section>
+
+    <section class="notice">
+      <b>Ledger and custody boundaries</b>
+      <span>The shared receiving wallet is a payment destination, not a combined project balance. Treasury entries remain isolated by Core project. Reward Reserve and Withdrawal Liquidity Reserve custody are separate project-scoped accounts managed through Global Treasury; they are not created or funded here.</span>
+    </section>
+
+    <footer class="footer-note">ALBUKHR Mainnet only • AAL2 required • Super Admin / Finance Admin configuration • Approval Admin read-only • No Pi transfer, settlement, activation or A2U payout from this page</footer>
+  </main>
+</body>
+</html>
