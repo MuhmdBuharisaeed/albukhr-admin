@@ -474,7 +474,9 @@
         const treasury = project.treasury || {};
         const staking = project.staking || {};
         const treasuryConfigured = Boolean(treasury.id);
-        const totalTerms = Number(staking.total_term_count || 0);
+        const approvedTerms = Number(staking.approved_term_count || 0);
+        const publishedTerms = Number(staking.published_term_count || 0);
+        const activeStakes = Number(staking.active_stake_count || 0);
 
         $("workspacePanel").classList.remove("hidden");
         $("deniedPanel").classList.add("hidden");
@@ -494,7 +496,11 @@
 
         $("overviewState").textContent = project.status ? "DATA AVAILABLE" : "NO PROJECT DATA";
         $("treasuryState").textContent = treasuryConfigured ? "SERVER DATA AVAILABLE" : "NOT CONFIGURED";
-        $("stakingState").textContent = totalTerms > 0 ? "SERVER DATA AVAILABLE" : "NO STAKING TERMS";
+        setState(
+            "stakingState",
+            publishedTerms + " PUBLISHED • " + approvedTerms + " APPROVED • " + activeStakes + " ACTIVE STAKES",
+            publishedTerms > 0
+        );
         setState("withdrawalsState", "NOT IMPLEMENTED", false);
 
         $("roleValue").textContent = isSuperAdmin() ? "SUPER ADMIN" : "CORE ADMIN";
@@ -517,8 +523,18 @@
 
         try {
             workspaceData = await fetchWorkspace();
-            const firstProject = workspaceData.projects[0];
-            selectedProjectId = String(firstProject && (firstProject.project_id || firstProject.id) || "");
+
+            // Preserve the Super Admin's current project when refreshing. If the
+            // server-authorized scope no longer contains it, fall back to the
+            // first project returned by the authoritative workspace RPC.
+            const selectedProjectStillAuthorized = selectedProjectId && workspaceData.projects.some((project) =>
+                String(project.project_id || project.id || "") === selectedProjectId
+            );
+            if (!selectedProjectStillAuthorized) {
+                const firstProject = workspaceData.projects[0];
+                selectedProjectId = String(firstProject && (firstProject.project_id || firstProject.id) || "");
+            }
+
             renderWorkspace();
             setStatus("Core Project Workspace loaded from the Mainnet security layer.", false);
         } catch (error) {
