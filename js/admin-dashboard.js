@@ -21,6 +21,7 @@ function render(a,m){
     ["Security & Access","Administrator roles and security controls.",["super_admin"],"admin-security.html"],
     ["Core Team","Invite and manage the seven official ALBUKHR Core Team members.",["super_admin"],"admin-core-team.html"],
     ["Admin Invitations","Issue, review and revoke eligible global Mainnet Admin invitations.",["super_admin"],"admin-invitations.html"],
+    ["Admin Role Governance","Read-only Mainnet overview of Admin roles, permission boundaries, project scopes and appointment routes.",["super_admin"],"admin-role-governance.html"],
     ["Core Project Workspace","Project-specific workspace for assigned Core Admins and Super Admin oversight.",["super_admin","core_admin"],"admin-core-project-workspace.html"],
     ["Project Registry","Core project registry administration.",["super_admin","registry_admin","core_admin"],"admin-project-registry.html"],
     ["Contributor Invitations","Create and securely issue Mainnet Contributor onboarding invitations.",["super_admin"],"admin-contributor-invitations.html"],
