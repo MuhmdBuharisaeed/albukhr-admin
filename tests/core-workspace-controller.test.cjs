@@ -4,8 +4,10 @@ const vm = require('node:vm');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
-const html = fs.readFileSync(path.join(ROOT, 'admin-repo/admin-core-project-workspace.html'), 'utf8');
-const script = fs.readFileSync(path.join(ROOT, 'admin-repo/js/admin-core-project-workspace.js'), 'utf8');
+// These files live at the repository root and js/ directory. The previous
+// admin-repo/ prefix was a stale path left over from an older test layout.
+const html = fs.readFileSync(path.join(ROOT, 'admin-core-project-workspace.html'), 'utf8');
+const script = fs.readFileSync(path.join(ROOT, 'js/admin-core-project-workspace.js'), 'utf8');
 
 function makeClassList(initial = '') {
   const values = new Set(String(initial).split(/\s+/).filter(Boolean));
@@ -75,7 +77,10 @@ function createScenario({ roles = ['core_admin'], publisherProjectIds = [], apiF
     name: 'RAHEEM PHARMACY', project_code: 'RAHEEM-25', project_type: 'core',
     status: 'approved', network: 'mainnet', core_slot: 1,
     treasury: { id: 'treasury-1', status: 'configured', verified_liquidity: 45 },
-    staking: { total_term_count: 2, active_stake_count: 1 }
+    staking: {
+      approved_term_count: 2, published_term_count: 1, total_term_count: 2,
+      active_stake_count: 1, total_stake_count: 1, active_staked_pi: 12
+    }
   };
   const project2 = {
     id: '388dfff9-e36a-4f69-b178-2995c83e629b',
@@ -83,11 +88,14 @@ function createScenario({ roles = ['core_admin'], publisherProjectIds = [], apiF
     name: 'AZMAN FUTURES MAKERS LAB', project_code: 'AZMAN-4080', project_type: 'core',
     status: 'approved', network: 'mainnet', core_slot: 2,
     treasury: { id: 'treasury-2', status: 'configured', verified_liquidity: 0 },
-    staking: { total_term_count: 0 }
+    staking: {
+      approved_term_count: 3, published_term_count: 0, total_term_count: 3,
+      active_stake_count: 0, total_stake_count: 0, active_staked_pi: 0
+    }
   };
-  const projects = roles.includes('super_admin') ? [project1, project2, ...[3,4,5,6,7].map(slot => ({
-    id: `00000000-0000-4000-8000-${String(slot).padStart(12,'0')}`,
-    project_id: `00000000-0000-4000-8000-${String(slot).padStart(12,'0')}`,
+  const projects = roles.includes('super_admin') ? [project1, project2, ...[3, 4, 5, 6, 7].map(slot => ({
+    id: `00000000-0000-4000-8000-${String(slot).padStart(12, '0')}`,
+    project_id: `00000000-0000-4000-8000-${String(slot).padStart(12, '0')}`,
     name: `CORE ${slot}`, project_code: `CORE-${slot}`, project_type: 'core', status: 'approved', network: 'mainnet', core_slot: slot,
     treasury: {}, staking: {}
   }))] : [project1];
@@ -227,7 +235,7 @@ async function settle() {
     assert.equal(s.nodes.get('workspacePanel').classList.contains('hidden'), true);
   }
 
-  // Super Admin: selected-project switching refreshes scoped audit and publisher state.
+  // Super Admin: switching project then refreshing keeps that selected project.
   {
     const s = createScenario({ roles: ['super_admin'], publisherProjectIds: ['388dfff9-e36a-4f69-b178-2995c83e629b'] });
     s.windowListeners.DOMContentLoaded();
@@ -243,13 +251,19 @@ async function settle() {
     assert.equal(s.calls.audit.at(-1), s.project2.id);
     assert.equal(s.nodes.get('openModerationLink').classList.contains('hidden'), false);
     assert.equal(s.nodes.get('auditTrailList').children.length, 1);
+
+    await s.nodes.get('refreshButton').listeners.click();
+    await settle();
+    assert.equal(picker.value, s.project2.id);
+    assert.equal(s.nodes.get('projectName').textContent, 'AZMAN FUTURES MAKERS LAB');
+    assert.equal(s.calls.audit.at(-1), s.project2.id);
   }
 
   console.log('PASS: Core Admin workspace authorization and render');
   console.log('PASS: publisher grant confirmed only through trusted API');
   console.log('PASS: missing publisher grant is not represented as ready');
   console.log('PASS: publisher API failure is fail-closed');
-  console.log('PASS: Super Admin project switching reloads project-scoped panels');
+  console.log('PASS: Super Admin project selection remains stable after refresh');
   console.log('PASS: Mainnet-only environment guard rejects Testnet');
   console.log('PASS: unrelated administrator role cannot access Core workspace');
   console.log('PASS: Core Treasury withdrawals remain explicitly not implemented');
