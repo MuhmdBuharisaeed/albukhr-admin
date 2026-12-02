@@ -98,9 +98,54 @@
 
       <div id="sectionsList" class="sections-list" aria-live="polite"></div>
 
+      <section id="reviewerAdminPanel" class="panel reviewer-admin-panel hidden" aria-labelledby="reviewerAdminHeading">
+        <div class="reviewer-admin-heading">
+          <div>
+            <h2 id="reviewerAdminHeading">Core Project Reviewer Appointments</h2>
+            <p>Super Admin only. Appointments are project-scoped and use the existing financial-control approval workflow where applicable.</p>
+          </div>
+          <span class="scope-tag">SUPER ADMIN CONTROL</span>
+        </div>
+        <div class="reviewer-form-grid">
+          <div class="field">
+            <label for="reviewerAdminSelect">Active Admin</label>
+            <select id="reviewerAdminSelect"></select>
+          </div>
+          <div class="field">
+            <label for="reviewerAuthoritySelect">Reviewer authority</label>
+            <select id="reviewerAuthoritySelect">
+              <option value="finance_treasury">Finance / Treasury</option>
+              <option value="risk_compliance">Risk / Compliance</option>
+              <option value="governance">Governance</option>
+              <option value="engineering_security">Engineering / Security</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="reviewerAppointmentReason">Appointment reason</label>
+            <textarea id="reviewerAppointmentReason" rows="3" maxlength="2000" placeholder="Explain why this Admin is suitable for this project's independent review authority."></textarea>
+          </div>
+        </div>
+        <div class="section-actions">
+          <button id="appointReviewerButton" type="button" class="primary-button">Appoint reviewer</button>
+          <button id="refreshReviewersButton" type="button" class="secondary-button">Refresh appointments</button>
+        </div>
+        <div id="reviewerAdminStatus" class="validation-error" role="status" aria-live="polite"></div>
+        <div class="reviewer-assignment-columns">
+          <div>
+            <h3>Active reviewers</h3>
+            <div id="activeReviewerAssignments" class="reviewer-assignment-list"></div>
+          </div>
+          <div>
+            <h3>Pending second approvals</h3>
+            <div id="pendingReviewerRequests" class="reviewer-assignment-list"></div>
+          </div>
+        </div>
+        <p class="reviewer-security-note">Finance, Risk, Governance and Engineering / Security appointments are project-scoped. When more than one active Super Admin exists, a second distinct AAL2 Super Admin must approve the request. With one active Super Admin, the existing single-Super-Admin governance fallback applies. A reviewer cannot approve a version they submitted.</p>
+      </section>
+
       <section class="notice-panel muted">
-        <b>Evidence uploads are not enabled in this release</b>
-        <p>This page does not upload files or treat pasted references as verified evidence. A dedicated private Core evidence-storage workflow must be deployed separately. Treasury and custody proof must continue to come from their existing Mainnet financial-custody records.</p>
+        <b>Private Core evidence storage</b>
+        <p>Evidence is stored in a dedicated private Mainnet Core bucket. Uploads attach only to the current saved draft version, are limited to 10 MiB and approved PDF/image/CSV/XLSX MIME types, and are copied into the submitted version's audit lineage. The browser computes the SHA-256 value; the database records that value but does not independently recalculate the file bytes. Existing Treasury and custody evidence remains governed by the financial-custody system.</p>
       </section>
     </section>
   </main>
