@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#087a3e">
+<meta name="robots" content="noindex,nofollow">
+<title>ALBUKHR — Admin Role Governance</title>
+<link rel="stylesheet" href="css/admin-module.css">
+<link rel="stylesheet" href="css/admin-role-governance.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="js/core/environment-core.js" defer></script>
+<script src="js/core/supabase-core.js" defer></script>
+<script src="js/core/supabase-admin-auth.js" defer></script>
+<script src="js/admin-role-governance.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="admin-dashboard.html">
+    <div class="brand-mark" aria-hidden="true">A</div>
+    <span><b>ALBUKHR</b><small>ADMINISTRATION</small></span>
+  </a>
+  <div class="actions"><span>MAINNET</span><button id="logoutButton" type="button">Sign out</button></div>
+</header>
+<main>
+  <nav class="back"><a href="admin-dashboard.html">← Admin Control Center</a></nav>
+  <section class="hero">
+    <div><small>MAINNET • GOVERNANCE • SUPER ADMIN ONLY</small><h1>Admin Role Governance</h1>
+      <p>Central oversight of Admin roles, permission boundaries, project scope, appointments and existing revocation routes.</p>
+    </div>
+    <strong id="securityState">Verifying security...</strong>
+  </section>
+  <div id="pageStatus" class="status" role="status" aria-live="polite"></div>
+
+  <section class="summary" aria-label="Governance summary">
+    <article><span>Active Admin accounts</span><b id="activeAdminCount">—</b><small id="adminMfaSummary">MFA status loading</small></article>
+    <article><span>Legacy Admin role types</span><b id="legacyRoleCount">7</b><small>Current Mainnet enum</small></article>
+    <article><span>Active Core Admin bindings</span><b id="coreBindingCount">—</b><small>Seven reserved Core slots</small></article>
+    <article><span>Financial-control role types</span><b id="financialRoleTypeCount">—</b><small>Separate from Admin roles</small></article>
+    <article><span>Active Super Admins</span><b id="superAdminCount">—</b><small id="authorizationMode">Authorization mode loading</small></article>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div><h2>Role &amp; Permission Matrix</h2><p>Distinguishes legacy Admin roles, financial-control entitlements and special reviewer authority. Permission summaries reflect the current Admin module map and the documented backend role boundaries.</p></div>
+      <span class="badge">13 CATALOGUE ENTRIES</span>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table" aria-label="Admin role and permission matrix">
+        <thead><tr><th>Role</th><th>Category</th><th>Scope</th><th>Permission boundary</th><th>Appointment route</th><th>Current state</th></tr></thead>
+        <tbody id="roleMatrixRows"><tr><td colspan="6" class="empty-cell">Loading role catalogue...</td></tr></tbody>
+      </table>
+    </div>
+    <p class="footnote">Important: module visibility is not a substitute for backend authorization. Each sensitive operation must continue to enforce its server-side RPC permission and project-scope checks.</p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><div><h2>Current Admin Directory</h2><p>Live Mainnet Admin accounts and their active or historical role and project bindings.</p></div><button id="refreshButton" class="secondary" type="button">Refresh</button></div>
+    <div class="table-wrap">
+      <table class="data-table" aria-label="Current Mainnet Admin directory">
+        <thead><tr><th>Administrator</th><th>Account status</th><th>MFA</th><th>Legacy Admin roles</th><th>Project / scoped bindings</th></tr></thead>
+        <tbody id="adminRows"><tr><td colspan="5" class="empty-cell">Loading Admin directory...</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><div><h2>Financial-Control Assignments</h2><p>Separate global or project-scoped entitlements, with immutable grant and revocation records.</p></div><a class="secondary link-button" href="admin-security.html#financialControlWorkspace">Manage in Security &amp; Access</a></div>
+    <div class="table-wrap">
+      <table class="data-table" aria-label="Financial control assignments">
+        <thead><tr><th>Administrator</th><th>Entitlement</th><th>Scope</th><th>Granted</th><th>Status</th></tr></thead>
+        <tbody id="financialRows"><tr><td colspan="5" class="empty-cell">Loading financial-control assignments...</td></tr></tbody>
+      </table>
+    </div>
+    <div id="financialPending" class="inline-note">Loading financial-control governance state...</div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><div><h2>Admin Appointment Audit</h2><p>Latest append-only Mainnet Admin appointment events returned by the protected governance RPC.</p></div><span id="eventCount" class="count-pill">—</span></div>
+    <div id="appointmentEvents" class="event-list"><p class="empty-cell">Loading appointment events...</p></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><div><h2>Existing Appointment &amp; Revocation Workflows</h2><p>Use the existing backend-controlled workflow for each appointment type.</p></div></div>
+    <div class="workflow-grid">
+      <a class="workflow-card" href="admin-invitations.html"><b>Global Admin Invitations</b><span>Issue Registry Admin, Approval Admin and Finance Admin invitations. Revoke unused invitations.</span><small>OPEN INVITATION REGISTER →</small></a>
+      <a class="workflow-card" href="admin-core-team.html"><b>Core Team</b><span>Manage seven Core Admin slots and revoke unused Core Team invitations.</span><small>OPEN CORE TEAM →</small></a>
+      <a class="workflow-card" href="admin-security.html"><b>Financial-Control Roles</b><span>Grant or revoke Finance &amp; Treasury, Risk &amp; Compliance, Governance and Custody Signer entitlements under the protected approval RPC.</span><small>OPEN SECURITY WORKSPACE →</small></a>
+      <a class="workflow-card" href="admin-core-project-preparation.html"><b>Core Preparation Reviewers</b><span>Manage project-scoped Engineering &amp; Security reviewer authority through its separate request and approval workflow.</span><small>OPEN PREPARATION WORKSPACE →</small></a>
+    </div>
+    <div class="governance-warning">
+      <b>Active legacy Admin role revocation is not enabled here</b>
+      <span>The inspected Mainnet backend has invitation revocation and financial-control revocation workflows, but no dedicated safe RPC for revoking an already accepted generic Admin role or an active Core Admin appointment. This dashboard intentionally does not write to role-assignment or binding tables. Do not remove active assignments by direct SQL or browser table updates.</span>
+    </div>
+  </section>
+
+  <section class="notice">
+    <b>Mainnet security boundary</b>
+    <span>This page requires an active Super Admin session with mandatory MFA and AAL2. It uses one read-only SECURITY DEFINER RPC to expose the Admin governance view. It does not create invitations, change roles, edit project bindings, alter financial records or deploy anything.</span>
+  </section>
+</main>
+</body>
+</html>
