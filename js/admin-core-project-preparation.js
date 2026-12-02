@@ -20,7 +20,26 @@
     WORKSPACE: "get_core_project_preparation_workspace",
     SAVE_DRAFT: "save_core_project_preparation_draft",
     SUBMIT: "submit_core_project_preparation_section",
-    REVIEW: "review_core_project_preparation_section"
+    REVIEW: "review_core_project_preparation_section",
+    REGISTER_EVIDENCE: "register_core_project_preparation_evidence",
+    ADMIN_DIRECTORY: "get_core_project_preparation_admin_directory",
+    REVIEWER_ASSIGNMENTS: "get_core_project_preparation_reviewer_assignments",
+    REQUEST_ENGINEERING_REVIEWER_CHANGE: "request_core_project_preparation_reviewer_change",
+    APPROVE_ENGINEERING_REVIEWER_CHANGE: "approve_core_project_preparation_reviewer_change",
+    REJECT_ENGINEERING_REVIEWER_CHANGE: "reject_core_project_preparation_reviewer_change",
+    REQUEST_FINANCIAL_ROLE_CHANGE: "request_financial_control_role_change",
+    APPROVE_FINANCIAL_ROLE_CHANGE: "approve_financial_control_role_change",
+    REJECT_FINANCIAL_ROLE_CHANGE: "reject_financial_control_role_change"
+  });
+  const EVIDENCE_BUCKET = "core-project-preparation-evidence";
+  const MAX_EVIDENCE_BYTES = 10 * 1024 * 1024;
+  const EVIDENCE_MIME_TO_EXTENSION = Object.freeze({
+    "application/pdf": "pdf",
+    "image/png": "png",
+    "image/jpeg": "jpg",
+    "image/webp": "webp",
+    "text/csv": "csv",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx"
   });
 
   const $ = (id) => document.getElementById(id);
@@ -32,6 +51,8 @@
   let workspace = null;
   let selectedProjectId = null;
   let busy = false;
+  let adminDirectory = [];
+  let reviewerManagementRequest = 0;
 
   function setStatus(message, isError) {
     const el = $("pageStatus");
@@ -191,6 +212,197 @@
     return payload;
   }
 
+  function createElement(tag, className, value) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (value !== undefined && value !== null) node.textContent = String(value);
+    return node;
+  }
+
+  function safeRandomUuid() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
+    if (!window.crypto || typeof window.crypto.getRandomValues !== "function") fail("Secure browser randomness is unavailable.");
+    const bytes = new Uint8Array(16);
+    window.crypto.getRandomValues(bytes);
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+    return hex.slice(0,8)+"-"+hex.slice(8,12)+"-"+hex.slice(12,16)+"-"+hex.slice(16,20)+"-"+hex.slice(20);
+  }
+
+  async function sha256File(file) {
+    if (!window.crypto || !window.crypto.subtle || typeof window.crypto.subtle.digest !== "function") {
+      fail("This browser cannot calculate the evidence SHA-256 digest. Use a modern secure browser.");
+    }
+    const buffer = await file.arrayBuffer();
+    const digest = await window.crypto.subtle.digest("SHA-256", buffer);
+    return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  async function renderEvidenceLinks(container, evidence) {
+    const items = Array.isArray(evidence) ? evidence : [];
+    if (!items.length) {
+      container.appendChild(createElement("p", "evidence-empty", "No evidence files are attached to this version."));
+      return;
+    }
+    const list = createElement("div", "evidence-list");
+    container.appendChild(list);
+    for (const item of items) {
+      const row = createElement("div", "evidence-item");
+      row.appendChild(createElement("b", "", item.display_name || "Evidence file"));
+      const meta = createElement("span", "", [item.evidence_type, item.mime_type, Number(item.size_bytes || 0).toLocaleString()+" bytes"].filter(Boolean).join(" · "));
+      row.appendChild(meta);
+      const linkState = createElement("span", "evidence-link-state", "Preparing secure file link…");
+      row.appendChild(linkState);
+      list.appendChild(row);
+      try {
+        const response = await client.storage.from(EVIDENCE_BUCKET).createSignedUrl(String(item.storage_path || ""), 120);
+        if (response.error) throw response.error;
+        const signedUrl = response.data && response.data.signedUrl;
+        if (!signedUrl) throw new Error("Storage returned no signed URL.");
+        const link = createElement("a", "evidence-file-link", "Open private evidence (expires in 2 minutes)");
+        link.href = signedUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        linkState.replaceWith(link);
+      } catch (error) {
+        console.warn("[ALBUKHR CORE EVIDENCE SIGNED URL]", error);
+        linkState.textContent = "Private file access is unavailable for this Admin or version.";
+        linkState.classList.add("error");
+      }
+    }
+  }
+
+  function createEvidencePanel(section, currentVersion, editable) {
+    const panel = createElement("div", "evidence-panel");
+    panel.appendChild(createElement("h4", "", "Private project evidence"));
+    const evidence = Array.isArray(currentVersion && currentVersion.evidence) ? currentVersion.evidence : [];
+    void renderEvidenceLinks(panel, evidence);
+
+    const canUpload = Boolean(editable && currentVersion && currentVersion.version_state === "draft" &&
+      String(currentVersion.created_by || "") === String(adminContext && adminContext.user_id || ""));
+    if (!canUpload) {
+      const note = currentVersion
+        ? "Evidence is locked with this immutable version. Create a new draft to attach additional evidence."
+        : "Save a draft first. Evidence uploads can only be attached to a saved draft version.";
+      panel.appendChild(createElement("p", "evidence-help", note));
+      return panel;
+    }
+
+    const controls = createElement("div", "evidence-upload-grid");
+    const typeWrap = createElement("div", "field");
+    const typeLabel = createElement("label", "", "Evidence category");
+    const typeSelect = document.createElement("select");
+    typeSelect.className = "evidence-type-select";
+    typeSelect.innerHTML = [
+      ["business_registration","Business registration"],["business_plan","Business plan"],
+      ["financial_forecast","Financial forecast"],["asset_valuation","Asset valuation"],
+      ["supplier_quote","Supplier quotation"],["permits_licenses","Permits / licences"],
+      ["risk_register","Risk register"],["technical_architecture","Technical architecture"],
+      ["security_test","Security test"],["investor_disclosure","Investor disclosure"],
+      ["reserve_calculation","Reserve calculation"],["treasury_reference","Treasury reference"],
+      ["other","Other supporting evidence"]
+    ].map(([value,label]) => '<option value="'+value+'">'+label+'</option>').join("");
+    typeWrap.append(typeLabel, typeSelect);
+
+    const fileWrap = createElement("div", "field");
+    const fileLabel = createElement("label", "", "Choose evidence file (maximum 10 MiB)");
+    const fileInput = document.createElement("input");
+    fileInput.type = "file";
+    fileInput.accept = ".pdf,.png,.jpg,.jpeg,.webp,.csv,.xlsx,application/pdf,image/png,image/jpeg,image/webp,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    fileInput.className = "evidence-file-input";
+    fileWrap.append(fileLabel, fileInput);
+    controls.append(typeWrap, fileWrap);
+    panel.appendChild(controls);
+
+    const actions = createElement("div", "section-actions");
+    const upload = createElement("button", "primary-button", "Upload and register evidence");
+    upload.type = "button";
+    upload.addEventListener("click", () => uploadEvidence(
+      section.id, section.section_code, currentVersion.id, fileInput, typeSelect, upload
+    ));
+    actions.appendChild(upload);
+    panel.appendChild(actions);
+    panel.appendChild(createElement("p", "evidence-help", "Private storage only. Upload is non-overwriting. The browser computes SHA-256; the database records the client-calculated digest but does not independently recompute file bytes."));
+    return panel;
+  }
+
+  async function uploadEvidence(sectionId, sectionCode, versionId, fileInput, typeSelect, button) {
+    if (busy) return;
+    const file = fileInput && fileInput.files && fileInput.files[0];
+    if (!file) {
+      setStatus("Choose an evidence file before uploading.", true);
+      return;
+    }
+    const extension = EVIDENCE_MIME_TO_EXTENSION[String(file.type || "").toLowerCase()];
+    if (!extension) {
+      setStatus("This file MIME type is not supported. Use PDF, PNG, JPEG, WEBP, CSV or XLSX.", true);
+      return;
+    }
+    if (!Number.isFinite(file.size) || file.size < 1 || file.size > MAX_EVIDENCE_BYTES) {
+      setStatus("Evidence file must be between 1 byte and 10 MiB.", true);
+      return;
+    }
+    const projectId = String(workspace && workspace.project && workspace.project.id || "");
+    if (!projectId || !selectedProjectId || projectId !== selectedProjectId) {
+      setStatus("Selected project scope changed. Refresh the workspace before uploading.", true);
+      return;
+    }
+
+    const objectId = safeRandomUuid();
+    const path = "mainnet/" + projectId + "/" + sectionCode + "/" + versionId + "/" + objectId + "." + extension;
+    let uploaded = false;
+    busy = true;
+    if (button) button.disabled = true;
+    setStatus("Calculating evidence digest and uploading to the private Core bucket…");
+    try {
+      const digest = await sha256File(file);
+      const uploadResult = await client.storage.from(EVIDENCE_BUCKET).upload(path, file, {
+        cacheControl: "3600",
+        contentType: file.type,
+        upsert: false,
+        metadata: { content_sha256: digest, digest_source: "browser_subtle_crypto_client_claim_not_server_recomputed" }
+      });
+      if (uploadResult.error) throw uploadResult.error;
+      uploaded = true;
+
+      const registered = await rpc(RPC.REGISTER_EVIDENCE, {
+        p_section_id: sectionId,
+        p_evidence_type: String(typeSelect && typeSelect.value || "other"),
+        p_display_name: String(file.name || "Evidence file").replace(/[\\/\u0000-\u001f]/g, "_").slice(0, 240),
+        p_storage_path: path,
+        p_content_sha256: digest
+      });
+      if (!registered || registered.success !== true) fail(registered && registered.message || "Evidence registration was not confirmed.");
+      uploaded = false;
+      if (fileInput) fileInput.value = "";
+      await loadWorkspace(selectedProjectId);
+      setStatus("Evidence uploaded and registered to the current draft version. Previous versions remain immutable.");
+    } catch (error) {
+      console.error("[ALBUKHR CORE EVIDENCE UPLOAD]", error);
+      if (uploaded) {
+        try {
+          const cleanup = await client.storage.from(EVIDENCE_BUCKET).remove([path]);
+          if (cleanup.error) console.warn("[ALBUKHR CORE EVIDENCE ORPHAN CLEANUP]", cleanup.error);
+        } catch (cleanupError) {
+          console.warn("[ALBUKHR CORE EVIDENCE ORPHAN CLEANUP]", cleanupError);
+        }
+      }
+      setStatus(error && error.message ? error.message : "Evidence upload failed.", true);
+    } finally {
+      busy = false;
+      if (button) button.disabled = false;
+    }
+  }
+
+  function canonicalJson(value) {
+    if (Array.isArray(value)) return "[" + value.map(canonicalJson).join(",") + "]";
+    if (value && typeof value === "object") {
+      return "{" + Object.keys(value).sort().map((key) => JSON.stringify(key) + ":" + canonicalJson(value[key])).join(",") + "}";
+    }
+    return JSON.stringify(value);
+  }
+
   function renderReviews(container, version) {
     const reviews = Array.isArray(version && version.reviews) ? version.reviews : [];
     if (!reviews.length) {
@@ -345,6 +557,7 @@
     validation.setAttribute("aria-live", "polite");
     form.appendChild(validation);
     body.appendChild(form);
+    body.appendChild(createEvidencePanel(section, current, editable));
 
     if (section.section_state === "submitted_for_review" && current && current.version_state === "submitted_for_review") {
       body.appendChild(createReviewPanel(section, current, allowedAuthorities));
@@ -404,6 +617,11 @@
     text($("scopeLabel"), String(workspace.scope || "AUTHORIZED").replace(/_/g, " ").toUpperCase());
 
     updateSummary();
+    if (isSuperAdmin()) {
+      void loadReviewerManagement(selectedProjectId);
+    } else if ($("reviewerAdminPanel")) {
+      $("reviewerAdminPanel").classList.add("hidden");
+    }
     const host = $("sectionsList");
     host.replaceChildren();
     const schemaMap = new Map(formSections.map((section) => [section.section_code, section]));
@@ -516,10 +734,21 @@
     if (busy) return;
     try {
       const payload = readPayload(form);
+      const currentSection = (workspace && workspace.preparation && workspace.preparation.sections || [])
+        .find((item) => String(item.id) === String(sectionId));
+      const currentVersion = currentSection && currentSection.current_version;
+      const samePayload = Boolean(currentVersion && currentVersion.version_state === "draft" &&
+        canonicalJson(currentVersion.payload || {}) === canonicalJson(payload));
+      const attachedEvidence = Array.isArray(currentVersion && currentVersion.evidence) ? currentVersion.evidence : [];
       busy = true;
-      setStatus("Saving draft and validating all required fields before submission…");
-      const saved = await rpc(RPC.SAVE_DRAFT, { p_section_id: sectionId, p_payload: payload });
-      if (!saved || saved.success !== true) fail(saved && saved.message || "The server did not confirm the draft save.");
+      setStatus("Validating the current draft and preparing immutable submission…");
+      if (!samePayload) {
+        if (attachedEvidence.length) {
+          fail("You changed section fields after uploading evidence. Save this new draft, then upload the evidence again to the new version before submitting. The older evidence remains attached to its earlier immutable version.");
+        }
+        const saved = await rpc(RPC.SAVE_DRAFT, { p_section_id: sectionId, p_payload: payload });
+        if (!saved || saved.success !== true) fail(saved && saved.message || "The server did not confirm the draft save.");
+      }
       const submitted = await rpc(RPC.SUBMIT, { p_section_id: sectionId });
       if (!submitted || submitted.success !== true) fail(submitted && submitted.message || "The server did not confirm submission.");
       await loadWorkspace(selectedProjectId);
@@ -568,6 +797,230 @@
     }
   }
 
+  function isSuperAdmin() {
+    return Array.isArray(adminContext && adminContext.roles) && adminContext.roles.includes("super_admin");
+  }
+
+  function setReviewerStatus(message, isError) {
+    const node = $("reviewerAdminStatus");
+    if (!node) return;
+    node.textContent = String(message || "");
+    node.classList.toggle("error", Boolean(isError));
+  }
+
+  function renderReviewerAssignmentList(container, items, kind) {
+    if (!container) return;
+    container.replaceChildren();
+    if (!items || !items.length) {
+      container.appendChild(createElement("p", "evidence-empty", "No " + (kind === "pending" ? "pending requests" : "active reviewer appointments") + " for this project."));
+      return;
+    }
+    items.forEach((item) => {
+      const row = createElement("div", "reviewer-assignment-item");
+      const name = item.target_email_snapshot || ("Admin …" + String(item.target_admin_user_id || "").slice(-8));
+      const authority = prettyState(item.authority_code || item.role_code);
+      const heading = createElement("b", "", authority + " · " + name);
+      const detail = createElement("span", "", kind === "pending"
+        ? prettyState(item.request_type) + " · " + prettyState(item.authorization_mode) + " · requested " + new Date(item.requested_at).toLocaleString()
+        : "Assigned " + (item.granted_at ? new Date(item.granted_at).toLocaleDateString() : "") + " · " + prettyState(item.authorization_mode || "engineering security grant"));
+      row.append(heading, detail);
+      if (item.grant_reason) row.appendChild(createElement("p", "", item.grant_reason));
+      if (kind === "active") {
+        const revoke = createElement("button", "danger-button", "Revoke appointment");
+        revoke.type = "button";
+        revoke.addEventListener("click", () => revokeReviewer(item));
+        row.appendChild(revoke);
+      } else {
+        const actions = createElement("div", "review-actions");
+        const approve = createElement("button", "primary-button", "Approve request");
+        approve.type = "button";
+        approve.addEventListener("click", async () => {
+          if (!window.confirm("Approve this reviewer role request as the second independent Super Admin?")) return;
+          try {
+            const approveRpc = item.request_family === "engineering_security"
+              ? RPC.APPROVE_ENGINEERING_REVIEWER_CHANGE
+              : RPC.APPROVE_FINANCIAL_ROLE_CHANGE;
+            const result = await rpc(approveRpc, { p_request_id: item.request_id });
+            if (!result || result.success !== true) fail(result && result.message || "Role request approval was not confirmed.");
+            setReviewerStatus("Reviewer appointment change approved and recorded in the Mainnet authorization history.");
+            await loadReviewerManagement(selectedProjectId);
+          } catch (error) {
+            setReviewerStatus(error && error.message ? error.message : "Unable to approve reviewer request.", true);
+          }
+        });
+        const reject = createElement("button", "danger-button", "Reject request");
+        reject.type = "button";
+        reject.addEventListener("click", async () => {
+          const reason = window.prompt("Rejection reason (10–2,000 characters):", "");
+          if (reason === null) return;
+          if (reason.trim().length < 10 || reason.trim().length > 2000) {
+            setReviewerStatus("A rejection reason between 10 and 2,000 characters is required.", true);
+            return;
+          }
+          try {
+            const rejectRpc = item.request_family === "engineering_security"
+              ? RPC.REJECT_ENGINEERING_REVIEWER_CHANGE
+              : RPC.REJECT_FINANCIAL_ROLE_CHANGE;
+            const result = await rpc(rejectRpc, {
+              p_request_id: item.request_id,
+              p_rejection_reason: reason.trim()
+            });
+            if (!result || result.success !== true) fail(result && result.message || "Role request rejection was not confirmed.");
+            setReviewerStatus("Reviewer role request rejected and recorded.");
+            await loadReviewerManagement(selectedProjectId);
+          } catch (error) {
+            setReviewerStatus(error && error.message ? error.message : "Unable to reject reviewer request.", true);
+          }
+        });
+        actions.append(approve, reject);
+        row.appendChild(actions);
+        row.appendChild(createElement("p", "", "Reason: " + String(item.reason || "Not provided")));
+      }
+      container.appendChild(row);
+    });
+  }
+
+  async function loadReviewerManagement(projectId) {
+    if (!isSuperAdmin() || !$("reviewerAdminPanel")) return;
+    const requestId = ++reviewerManagementRequest;
+    $("reviewerAdminPanel").classList.remove("hidden");
+    setReviewerStatus("Loading Super Admin reviewer controls…");
+    try {
+      const [directory, assignments] = await Promise.all([
+        adminDirectory.length ? Promise.resolve({ success: true, admins: adminDirectory }) : rpc(RPC.ADMIN_DIRECTORY),
+        rpc(RPC.REVIEWER_ASSIGNMENTS, { p_project_id: projectId })
+      ]);
+      if (requestId !== reviewerManagementRequest) return;
+      if (!directory || directory.success !== true || !Array.isArray(directory.admins)) fail("The Super Admin Admin directory is unavailable.");
+      if (!assignments || assignments.success !== true || !assignments.project ||
+          String(assignments.project.id) !== String(projectId)) fail("The reviewer assignment response did not match the selected Core Project.");
+      adminDirectory = directory.admins;
+      const select = $("reviewerAdminSelect");
+      const previous = select.value;
+      select.replaceChildren();
+      adminDirectory.forEach((admin) => {
+        const option = document.createElement("option");
+        option.value = String(admin.user_id);
+        const roles = Array.isArray(admin.roles) ? admin.roles.map(prettyState).join(", ") : "Admin";
+        option.textContent = String(admin.email_snapshot || ("Admin …" + String(admin.user_id).slice(-8))) + " · " + roles;
+        select.appendChild(option);
+      });
+      if (adminDirectory.some((admin) => String(admin.user_id) === previous)) select.value = previous;
+      select.disabled = !adminDirectory.length;
+      $("appointReviewerButton").disabled = !adminDirectory.length;
+      renderReviewerAssignmentList($("activeReviewerAssignments"), [
+        ...(assignments.financial_assignments || []),
+        ...(assignments.engineering_assignments || [])
+      ], "active");
+      renderReviewerAssignmentList($("pendingReviewerRequests"), assignments.pending_requests || [
+        ...(assignments.pending_financial_requests || []),
+        ...(assignments.pending_engineering_requests || [])
+      ], "pending");
+      setReviewerStatus(adminDirectory.length
+        ? "Reviewer assignments are scoped to " + assignments.project.project_code + ". Appointment or revocation is executed only through the applicable Super Admin-controlled request workflow."
+        : "There are no other active MFA-enrolled Admin accounts available for reviewer appointment.", false);
+    } catch (error) {
+      if (requestId !== reviewerManagementRequest) return;
+      console.error("[ALBUKHR CORE REVIEWER MANAGEMENT]", error);
+      setReviewerStatus(error && error.message ? error.message : "Reviewer management is unavailable.", true);
+    }
+  }
+
+  async function appointReviewer() {
+    if (!isSuperAdmin() || busy) return;
+    const targetUserId = String($("reviewerAdminSelect").value || "");
+    const authority = String($("reviewerAuthoritySelect").value || "");
+    const reason = String($("reviewerAppointmentReason").value || "").trim();
+    if (!targetUserId) return setReviewerStatus("Select an active Admin account.", true);
+    if (reason.length < 10 || reason.length > 2000) return setReviewerStatus("Enter an appointment reason between 10 and 2,000 characters.", true);
+    if (!selectedProjectId || !["finance_treasury","risk_compliance","governance","engineering_security"].includes(authority)) {
+      return setReviewerStatus("Reviewer authority or Core Project scope is invalid.", true);
+    }
+    if (!window.confirm("Appoint this Admin as " + prettyState(authority) + " reviewer for the selected Core Project?")) return;
+    busy = true;
+    $("appointReviewerButton").disabled = true;
+    setReviewerStatus("Submitting project-scoped reviewer appointment to the Mainnet Super Admin control…");
+    try {
+      let result;
+      if (authority === "engineering_security") {
+        result = await rpc(RPC.REQUEST_ENGINEERING_REVIEWER_CHANGE, {
+          p_request_type: "grant",
+          p_project_id: selectedProjectId,
+          p_target_admin_user_id: targetUserId,
+          p_target_grant_id: null,
+          p_reason: reason
+        });
+      } else {
+        result = await rpc(RPC.REQUEST_FINANCIAL_ROLE_CHANGE, {
+          p_request_type: "grant",
+          p_target_user_id: targetUserId,
+          p_role_code: authority,
+          p_scope_type: "project",
+          p_project_id: selectedProjectId,
+          p_target_grant_id: null,
+          p_reason: reason
+        });
+      }
+      if (!result || result.success !== true) fail(result && result.message || "Reviewer appointment was not confirmed.");
+      $("reviewerAppointmentReason").value = "";
+      const status = result.status === "pending_second_approval"
+        ? "Reviewer appointment is pending approval by a different Super Admin."
+        : "Reviewer appointment was recorded under the single-Super-Admin governance rule.";
+      setReviewerStatus(status);
+      await loadReviewerManagement(selectedProjectId);
+    } catch (error) {
+      console.error("[ALBUKHR CORE REVIEWER APPOINTMENT]", error);
+      setReviewerStatus(error && error.message ? error.message : "Reviewer appointment failed.", true);
+    } finally {
+      busy = false;
+      $("appointReviewerButton").disabled = !adminDirectory.length;
+    }
+  }
+
+  async function revokeReviewer(item) {
+    if (!isSuperAdmin() || busy) return;
+    const authority = String(item.authority_code || item.role_code || "");
+    const reason = window.prompt("Reason for revoking this reviewer appointment (10–2,000 characters):", "");
+    if (reason === null) return;
+    if (reason.trim().length < 10 || reason.trim().length > 2000) {
+      setReviewerStatus("A revocation reason between 10 and 2,000 characters is required.", true);
+      return;
+    }
+    if (!window.confirm("Revoke " + prettyState(authority) + " reviewer authority for this Core Project?")) return;
+    busy = true;
+    try {
+      let result;
+      if (authority === "engineering_security") {
+        result = await rpc(RPC.REQUEST_ENGINEERING_REVIEWER_CHANGE, {
+          p_request_type: "revoke",
+          p_project_id: selectedProjectId,
+          p_target_admin_user_id: item.target_admin_user_id,
+          p_target_grant_id: item.grant_id,
+          p_reason: reason.trim()
+        });
+      } else {
+        result = await rpc(RPC.REQUEST_FINANCIAL_ROLE_CHANGE, {
+          p_request_type: "revoke",
+          p_target_user_id: item.target_admin_user_id,
+          p_role_code: authority,
+          p_scope_type: "project",
+          p_project_id: selectedProjectId,
+          p_target_grant_id: item.grant_id,
+          p_reason: reason.trim()
+        });
+      }
+      if (!result || result.success !== true) fail(result && result.message || "Reviewer revocation was not confirmed.");
+      setReviewerStatus(result.status === "pending_second_approval"
+        ? "Reviewer revocation is pending approval by a different Super Admin."
+        : "Reviewer appointment revoked under the Super Admin governance rule.");
+      await loadReviewerManagement(selectedProjectId);
+    } catch (error) {
+      setReviewerStatus(error && error.message ? error.message : "Reviewer revocation failed.", true);
+    } finally {
+      busy = false;
+    }
+  }
+
   async function initialize() {
     try {
       assertMainnet();
@@ -596,6 +1049,8 @@
 
       text($("securityState"), "AUTHENTICATED · AAL2");
       $("refreshButton").addEventListener("click", refreshAll);
+      $("appointReviewerButton")?.addEventListener("click", appointReviewer);
+      $("refreshReviewersButton")?.addEventListener("click", () => loadReviewerManagement(selectedProjectId));
       $("projectPicker").addEventListener("change", async (event) => {
         const nextId = String(event.target.value || "");
         if (!projectRecords.some((project) => project.project_id === nextId)) return;
