@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#087a3e">
+  <meta name="robots" content="noindex,nofollow">
+  <title>ALBUKHR — Core Project Preparation</title>
+  <link rel="stylesheet" href="css/admin-core-project-preparation.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="js/core/environment-core.js" defer></script>
+  <script src="js/core/supabase-core.js" defer></script>
+  <script src="js/core/supabase-admin-auth.js" defer></script>
+  <script src="js/admin-core-project-preparation.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="admin-dashboard.html">
+      <img src="images/file_00000000064c7246ae2d8ac819ddf9fc.png" alt="ALBUKHR">
+      <span><b>ALBUKHR</b><small>ADMINISTRATION</small></span>
+    </a>
+    <div class="top-actions">
+      <span class="network-tag">MAINNET ONLY</span>
+      <button id="logoutButton" type="button" class="secondary-button">Sign out</button>
+    </div>
+  </header>
+
+  <main>
+    <nav class="back-link"><a href="admin-dashboard.html">← Admin Control Center</a></nav>
+
+    <section class="hero">
+      <div>
+        <small>CORE PROJECT GOVERNANCE</small>
+        <h1>Project Preparation</h1>
+        <p>Complete and independently review every required preparation section before the project can request liquidity.</p>
+      </div>
+      <strong id="securityState">VERIFYING SECURITY</strong>
+    </section>
+
+    <div id="pageStatus" class="page-status" role="status" aria-live="polite">Verifying Mainnet Admin session…</div>
+
+    <section id="deniedPanel" class="panel hidden" aria-live="polite">
+      <h2>Preparation access unavailable</h2>
+      <p id="deniedMessage">This account has no authorized Mainnet Core preparation scope.</p>
+    </section>
+
+    <section id="workspacePanel" class="hidden">
+      <section class="panel project-toolbar">
+        <div class="project-select-wrap">
+          <label for="projectPicker">Mainnet Core Project</label>
+          <select id="projectPicker" aria-label="Select Mainnet Core Project"></select>
+        </div>
+        <div class="toolbar-actions">
+          <span id="scopeLabel" class="scope-tag">SCOPE CHECKING</span>
+          <button id="refreshButton" type="button" class="secondary-button">Refresh</button>
+        </div>
+      </section>
+
+      <section class="project-heading">
+        <div>
+          <small id="projectCode">CORE PROJECT</small>
+          <h2 id="projectName">Loading project…</h2>
+          <p id="projectMeta">Server-authorized Mainnet project scope</p>
+        </div>
+        <div class="project-status-block">
+          <span>Project status</span>
+          <b id="projectStatus">—</b>
+        </div>
+      </section>
+
+      <section class="summary-grid" aria-label="Preparation progress">
+        <article><span>Approved sections</span><b id="approvedCount">0 / 11</b></article>
+        <article><span>Under review</span><b id="reviewCount">0</b></article>
+        <article><span>Changes required</span><b id="changesCount">0</b></article>
+        <article><span>Preparation status</span><b id="profileState">NOT STARTED</b></article>
+      </section>
+
+      <section class="gate-panel">
+        <div>
+          <b id="gateTitle">Liquidity authorization is locked</b>
+          <p id="gateText">Project approval remains APPROVED while information, evidence, independent reviews and financial checks are completed. Completing this form alone does not authorize a Pi liquidity payment.</p>
+        </div>
+        <span id="gateBadge" class="state-badge blocked">NOT AUTHORIZED</span>
+      </section>
+
+      <section class="notice-panel">
+        <b>Financial safety boundary</b>
+        <p>Project liquidity, Reward Reserve, Withdrawal Liquidity Reserve and investor principal are separate fund classes. Amounts entered here are preparation declarations only. Treasury, custody, reserve coverage and payment evidence must be verified through their existing trusted Mainnet controls.</p>
+      </section>
+
+      <section class="section-intro">
+        <div>
+          <h2>Preparation sections</h2>
+          <p>Core Admins edit their assigned project. Reviewers assess the exact submitted version and cannot approve their own submission.</p>
+        </div>
+        <span id="sectionCountLabel">11 REQUIRED SECTIONS</span>
+      </section>
+
+      <div id="sectionsList" class="sections-list" aria-live="polite"></div>
+
+      <section class="notice-panel muted">
+        <b>Evidence uploads are not enabled in this release</b>
+        <p>This page does not upload files or treat pasted references as verified evidence. A dedicated private Core evidence-storage workflow must be deployed separately. Treasury and custody proof must continue to come from their existing Mainnet financial-custody records.</p>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
