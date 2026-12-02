@@ -157,3 +157,30 @@ main { max-width: 1120px; margin: 0 auto; padding: 20px 14px 48px; }
   .section-card-head { flex-direction: column; }
   .gate-panel { gap: 8px; }
 }
+
+/* WP3 private evidence and Super Admin reviewer controls */
+.evidence-panel { margin-top: 13px; padding: 12px; border: 1px solid #e7eee9; border-radius: 12px; background: #fbfdfc; }
+.evidence-panel h4 { margin: 0 0 8px; font-size: 12px; }
+.evidence-list, .reviewer-assignment-list { display: grid; gap: 7px; }
+.evidence-item, .reviewer-assignment-item { display: grid; gap: 5px; padding: 9px 10px; border: 1px solid #edf3ef; border-radius: 10px; background: #fff; }
+.evidence-item b, .reviewer-assignment-item b { font-size: 11px; overflow-wrap: anywhere; }
+.evidence-item span, .reviewer-assignment-item span { color: var(--muted); font-size: 10px; line-height: 1.45; overflow-wrap: anywhere; }
+.evidence-link-state.error { color: var(--danger); }
+.evidence-file-link { width: fit-content; color: var(--green); font-size: 10px; font-weight: 850; overflow-wrap: anywhere; }
+.evidence-empty, .evidence-help { margin: 7px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+.evidence-upload-grid, .reviewer-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin-top: 12px; }
+.evidence-upload-grid .field select, .reviewer-form-grid .field select { width: 100%; min-height: 40px; border: 1px solid var(--line); border-radius: 10px; padding: 9px; color: var(--dark); background: #fff; font-size: 12px; }
+.evidence-upload-grid .field input[type=file] { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 8px; background: #fff; font-size: 11px; }
+.reviewer-admin-panel { margin-top: 16px; }
+.reviewer-admin-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.reviewer-admin-heading h2 { margin: 0 0 6px; font-size: 18px; }
+.reviewer-admin-heading p, .reviewer-security-note { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.reviewer-assignment-columns { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; margin-top: 18px; }
+.reviewer-assignment-columns h3 { margin: 0 0 8px; font-size: 12px; }
+.reviewer-assignment-item p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
+.reviewer-assignment-item button { justify-self: start; margin-top: 4px; }
+.reviewer-security-note { margin-top: 12px; }
+@media (max-width: 560px) {
+  .evidence-upload-grid, .reviewer-form-grid, .reviewer-assignment-columns { grid-template-columns: 1fr; }
+  .reviewer-admin-heading { flex-direction: column; }
+}
