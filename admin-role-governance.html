@@ -42,7 +42,7 @@
 
   <section class="panel">
     <div class="panel-head">
-      <div><h2>Role &amp; Permission Matrix</h2><p>Distinguishes legacy Admin roles, financial-control entitlements and special reviewer authority. Permission summaries reflect the current Admin module map and the documented backend role boundaries.</p></div>
+      <div><h2>Role &amp; Permission Matrix</h2><p>Distinguishes legacy Admin roles, financial-control entitlements and special reviewer authority. Permission summaries reflect the current Admin module map and documented backend role boundaries.</p></div>
       <span class="badge">13 CATALOGUE ENTRIES</span>
     </div>
     <div class="table-wrap">
@@ -51,7 +51,7 @@
         <tbody id="roleMatrixRows"><tr><td colspan="6" class="empty-cell">Loading role catalogue...</td></tr></tbody>
       </table>
     </div>
-    <p class="footnote">Important: module visibility is not a substitute for backend authorization. Each sensitive operation must continue to enforce its server-side RPC permission and project-scope checks.</p>
+    <p class="footnote">Module visibility is not a substitute for backend authorization. Sensitive operations must continue to enforce server-side RPC permission and project-scope checks.</p>
   </section>
 
   <section class="panel">
@@ -76,8 +76,9 @@
   </section>
 
   <section class="panel">
-    <div class="panel-head"><div><h2>Admin Appointment Audit</h2><p>Latest append-only Mainnet Admin appointment events returned by the protected governance RPC.</p></div><span id="eventCount" class="count-pill">—</span></div>
-    <div id="appointmentEvents" class="event-list"><p class="empty-cell">Loading appointment events...</p></div>
+    <div class="panel-head"><div><h2>Unified Admin Appointment Audit</h2><p>Unified, read-only Mainnet event history from the generic Admin register, existing Core invitation audit log and financial-control event ledger.</p></div><span id="eventCount" class="count-pill">—</span></div>
+    <div id="appointmentEvents" class="event-list"><p class="empty-cell">Loading unified appointment events...</p></div>
+    <p id="auditCoverage" class="footnote">Audit coverage is verified by the protected Mainnet RPC.</p>
   </section>
 
   <section class="panel">
@@ -96,7 +97,7 @@
 
   <section class="notice">
     <b>Mainnet security boundary</b>
-    <span>This page requires an active Super Admin session with mandatory MFA and AAL2. It uses one read-only SECURITY DEFINER RPC to expose the Admin governance view. It does not create invitations, change roles, edit project bindings, alter financial records or deploy anything.</span>
+    <span>This page requires an active Super Admin session with mandatory MFA and AAL2. It reads the protected Admin governance RPCs and the unified appointment audit RPC. It does not create invitations, change roles, edit project bindings, alter financial records or deploy anything.</span>
   </section>
 </main>
 </body>
