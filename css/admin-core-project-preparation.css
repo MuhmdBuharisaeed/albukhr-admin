@@ -103,19 +103,73 @@ main { max-width: 1120px; margin: 0 auto; padding: 20px 14px 48px; }
 .notice-panel.muted p { color: var(--muted); }
 .section-intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 25px 0 12px; }
 .section-intro h2 { margin: 0 0 5px; font-size: 20px; }
-.section-intro p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.section-intro p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; max-width: 760px; }
 .section-intro > span { color: var(--muted); font-size: 9px; font-weight: 900; white-space: nowrap; }
-.sections-list { display: grid; gap: 12px; }
+.sections-list { display: grid; gap: 10px; }
 .section-card { overflow: hidden; box-shadow: none; }
 .section-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 15px; border-bottom: 1px solid #edf3ef; }
 .section-card-head h3 { margin: 0 0 5px; font-size: 15px; }
 .section-card-head p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
-.section-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.section-step-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 76px;
+  padding: 14px 15px;
+  border: 0;
+  border-radius: 15px;
+  color: var(--dark);
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+.section-step-toggle:hover { background: #fbfefc; }
+.section-step-toggle:focus-visible { outline: 3px solid rgba(8,122,62,.24); outline-offset: -3px; }
+.section-step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 42px;
+  border-radius: 11px;
+  color: var(--green);
+  background: var(--soft);
+  font-size: 10px;
+  font-weight: 950;
+  letter-spacing: .03em;
+}
+.section-toggle-main { display: grid; flex: 1 1 auto; min-width: 0; gap: 5px; }
+.section-toggle-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.section-toggle-title { color: var(--dark); font-size: 14px; font-weight: 900; line-height: 1.35; }
+.section-toggle-description { color: var(--muted); font-size: 11px; line-height: 1.45; }
+.section-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; }
 .authority-tag, .section-status { display: inline-flex; align-items: center; padding: 5px 7px; border-radius: 99px; background: #f3f5f4; color: #556a61; font-size: 9px; font-weight: 850; }
 .section-status.approved { color: var(--green); background: var(--soft); }
 .section-status.submitted_for_review, .section-status.under_review { color: #805900; background: #fff8e6; }
 .section-status.changes_required { color: var(--danger); background: #fff1ef; }
-.section-body { padding: 14px 15px 15px; }
+.section-toggle-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--green);
+  background: #fff;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1;
+}
+.section-toggle-indicator::before { content: "+"; transform: translateY(-1px); }
+.section-card.is-open .section-toggle-indicator::before { content: "−"; }
+.section-card.is-open .section-step-toggle { border-radius: 15px 15px 0 0; background: #fbfefc; }
+.section-body { padding: 14px 15px 15px; border-top: 1px solid #edf3ef; }
+body.preparation-accordion-ready .section-card > .section-body { display: none; }
+body.preparation-accordion-ready .section-card.is-open > .section-body { display: block; }
 .section-readonly { margin-bottom: 12px; padding: 10px 11px; border-radius: 10px; background: #f8faf9; color: var(--muted); font-size: 11px; line-height: 1.5; }
 .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
 .field { display: grid; gap: 6px; min-width: 0; }
@@ -154,7 +208,11 @@ main { max-width: 1120px; margin: 0 auto; padding: 20px 14px 48px; }
   .toolbar-actions { width: 100%; justify-content: space-between; }
   .field-grid { grid-template-columns: 1fr; }
   .field.full { grid-column: auto; }
-  .section-card-head { flex-direction: column; }
+  .section-step-toggle { align-items: flex-start; gap: 9px; padding: 12px; }
+  .section-step-number { flex-basis: 42px; width: 42px; height: 38px; font-size: 9px; }
+  .section-toggle-title { font-size: 13px; }
+  .section-toggle-indicator { flex-basis: 27px; width: 27px; height: 27px; }
+  .section-body { padding: 12px; }
   .gate-panel { gap: 8px; }
 }
 
