@@ -1,38 +1,106 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#087a3e"><meta name="robots" content="noindex,nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#075f35">
+<meta name="robots" content="noindex,nofollow">
 <title>ALBUKHR Admin Control Center</title>
-<link rel="stylesheet" href="css/admin-dashboard.css">
-<style>
-.testnet-admin-link{display:inline-flex;align-items:center;justify-content:center;border:1px solid #087a3e;background:#087a3e;color:#fff;padding:8px 12px;border-radius:10px;font-size:11px;font-weight:900;line-height:1;text-decoration:none;white-space:nowrap}
-.testnet-admin-link:hover{filter:brightness(.95)}
-.testnet-admin-link:focus-visible{outline:3px solid rgba(8,122,62,.22);outline-offset:2px}
-@media(max-width:520px){.testnet-admin-link{padding:8px 10px;font-size:10px}}
-</style>
+<link rel="stylesheet" href="css/admin-dashboard.css?v=20261204-admin-dashboard-v2">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="js/core/environment-core.js" defer></script>
 <script src="js/core/supabase-core.js" defer></script>
 <script src="js/core/supabase-admin-auth.js" defer></script>
-<script src="js/admin-dashboard.js" defer></script>
+<script src="js/admin-dashboard.js?v=20261204-admin-dashboard-v2" defer></script>
 </head>
 <body>
-<header class="topbar"><div class="brand"><img src="images/file_00000000064c7246ae2d8ac819ddf9fc.png" alt="ALBUKHR"><div><b>ALBUKHR</b><small>ADMINISTRATION</small></div></div><div class="actions"><span>MAINNET</span><a id="testnetAdminLink" class="testnet-admin-link" href="admin-testnet-access.html" hidden aria-label="Open ALBUKHR Testnet Admin Access">Testnet Admin</a><button id="logoutButton">Sign out</button></div></header>
-<main>
-<section class="hero"><div><small>MAINNET SECURITY GATE</small><h1>Admin Control Center</h1><p>Secure administrative operations for the ALBUKHR ecosystem.</p></div><strong id="securityState">Verifying security...</strong></section>
-<div id="pageStatus" class="status"></div>
-<section class="grid overview">
-<article class="card"><header>Administrator <em>VERIFIED</em></header><h2 id="adminEmail">—</h2><code id="adminId">—</code><p>Status <b id="adminStatus">—</b></p><p>MFA <b id="mfaStatus">—</b></p></article>
-<article class="card"><header>Roles <em id="roleCount">0</em></header><div id="roles"></div></article>
-<article class="card"><header>Project scope</header><p><b id="coreCount">0</b> Core projects</p><p><b id="scopedCount">0</b> Scoped bindings</p><p>Testnet access: <b id="testnetAccess">No</b></p></article>
-</section>
-<section class="section">
-  <h2>Administration modules</h2>
-  <p>Availability is determined by server-authoritative admin roles.</p>
-  <a href="admin-contributor-applications.html">Contributor Applications</a>
-  <a href="admin-financial-custody.html" style="display:inline-block;margin-left:10px">Global Financial Custody</a>
-</section>
-<section id="modules" class="grid modules"></section>
-<section class="security"><b>✓ Mainnet security authority</b><p>Authentication is handled by Supabase. Administrative authorization is read from the ALBUKHR Mainnet security layer using the authenticated identity.</p></section>
-</main></body></html>
+<header class="topbar">
+  <a class="brand" href="admin-dashboard.html" aria-label="ALBUKHR Admin Control Center">
+    <img src="images/file_00000000064c7246ae2d8ac819ddf9fc.png" alt="ALBUKHR logo">
+    <span class="brand-copy"><b>ALBUKHR</b><small>INVESTMENT LIMITED</small><strong>ADMINISTRATION</strong></span>
+  </a>
+  <div class="topbar-actions">
+    <span class="network-pill"><i aria-hidden="true"></i> MAINNET</span>
+    <a id="testnetAdminLink" class="testnet-admin-link" href="admin-testnet-access.html" hidden aria-label="Open ALBUKHR Testnet Admin Access">Testnet Admin</a>
+    <button id="logoutButton" class="logout-button" type="button">Sign out</button>
+  </div>
+</header>
+
+<main class="dashboard-shell">
+  <section class="hero" aria-labelledby="dashboardTitle">
+    <div class="hero-copy">
+      <span class="eyebrow">MAINNET SECURITY GATE</span>
+      <h1 id="dashboardTitle">Admin Control Center</h1>
+      <p>Governance, project operations and administrative access in one secure workspace.</p>
+    </div>
+    <div class="security-state" id="securityState" role="status" aria-live="polite"><span class="state-dot"></span> Verifying security…</div>
+  </section>
+
+  <div id="pageStatus" class="page-status" role="status" aria-live="polite"></div>
+
+  <section class="identity-grid" aria-label="Administrator identity and security">
+    <article class="panel admin-profile-panel">
+      <div class="panel-heading"><div><span class="eyebrow">CURRENT ADMINISTRATOR</span><h2>Administrator Profile</h2></div><span class="verified-pill" id="adminVerified">Verifying</span></div>
+      <div class="profile-content">
+        <div class="avatar-mark" aria-hidden="true" id="adminAvatar">A</div>
+        <div class="profile-data">
+          <h3 id="adminEmail">—</h3>
+          <code id="adminId">—</code>
+          <div class="profile-meta"><span>Account <b id="adminStatus">—</b></span><span>MFA <b id="mfaStatus">—</b></span></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="panel access-summary-panel">
+      <div class="panel-heading"><div><span class="eyebrow">YOUR AUTHORITY</span><h2>Role &amp; Access Summary</h2></div><span class="count-pill" id="roleCount">0 roles</span></div>
+      <div id="roles" class="role-chip-list"><span class="muted-text">Loading assigned roles…</span></div>
+      <div class="summary-stats">
+        <div><b id="coreCount">0</b><span>Core scopes</span></div>
+        <div><b id="scopedCount">0</b><span>Project bindings</span></div>
+        <div><b id="testnetAccess">No</b><span>Testnet access</span></div>
+      </div>
+    </article>
+  </section>
+
+  <section class="panel access-boundaries" aria-labelledby="accessBoundariesTitle">
+    <div class="panel-heading"><div><span class="eyebrow">ROLE-BASED AUTHORIZATION</span><h2 id="accessBoundariesTitle">My Administrative Role &amp; Access Scope</h2><p>Your assigned roles and project boundaries returned by the Mainnet Admin security context.</p></div><span class="verified-pill">Server verified</span></div>
+    <div id="roleAccessList" class="role-access-list"><div class="loading-line">Loading role permissions and boundaries…</div></div>
+    <div class="scope-details-grid">
+      <article class="scope-detail-card"><div class="scope-detail-title"><span class="scope-icon">⌂</span><div><b>Core Project Scope</b><small>Active assigned Core project bindings</small></div></div><div id="coreScopeList" class="scope-list">Loading…</div></article>
+      <article class="scope-detail-card"><div class="scope-detail-title"><span class="scope-icon">◈</span><div><b>Project-scoped Bindings</b><small>Active Internal / External project assignments</small></div></div><div id="scopedScopeList" class="scope-list">Loading…</div></article>
+    </div>
+    <div class="authority-notes">
+      <p><strong>Important role limits:</strong> Core Admin access is restricted to its assigned Core slot/project. Internal Admin and External Admin are currently blocked pending complete project-scope enforcement; their role labels do not enable those operations.</p>
+      <p><strong>Separate financial authority:</strong> Finance &amp; Treasury, Risk &amp; Compliance, Governance and Custody Signer are distinct financial-control entitlements. An ordinary Admin role or Super Admin status alone does not replace project-specific financial authorization.</p>
+      <a href="admin-role-governance.html">View the full Role &amp; Permission Governance Matrix →</a>
+    </div>
+  </section>
+
+  <section class="quick-access-section" aria-labelledby="quickAccessTitle">
+    <div class="section-heading"><div><span class="eyebrow">PERSONALIZED SHORTCUTS</span><h2 id="quickAccessTitle">Quick Access</h2><p>Frequently used modules available to your current role.</p></div></div>
+    <div id="quickAccess" class="quick-access-grid"><div class="loading-card">Preparing authorized shortcuts…</div></div>
+  </section>
+
+  <section class="modules-section" aria-labelledby="modulesTitle">
+    <div class="section-heading modules-heading">
+      <div><span class="eyebrow">ADMINISTRATION WORKSPACE</span><h2 id="modulesTitle">Administration Modules</h2><p>Browse by category. Modules outside your assigned role or scope remain visible as restricted, but cannot be opened from this dashboard.</p></div>
+      <span class="module-count" id="moduleCount">— modules</span>
+    </div>
+    <label class="module-search" for="moduleSearch"><span aria-hidden="true">⌕</span><input id="moduleSearch" type="search" placeholder="Search administration modules…" autocomplete="off"><kbd>/</kbd></label>
+    <p id="moduleSearchStatus" class="search-status" aria-live="polite"></p>
+    <div id="modules" class="module-categories"><div class="loading-card">Loading administration modules…</div></div>
+  </section>
+
+  <section class="security-footer">
+    <div class="security-footer-icon" aria-hidden="true">✓</div>
+    <div><b>Mainnet security authority</b><p>Administrator authentication is handled by Supabase. The dashboard reads role and scope from the ALBUKHR Mainnet security layer. Destination pages and server-side RPCs remain responsible for enforcing every protected action.</p></div>
+  </section>
+</main>
+
+<footer class="page-footer">
+  <img src="images/file_00000000064c7246ae2d8ac819ddf9fc.png" alt="" loading="lazy">
+  <b>ALBUKHR INVESTMENT LIMITED</b>
+  <span>Administration Control Center · Mainnet</span>
+</footer>
+</body>
+</html>
