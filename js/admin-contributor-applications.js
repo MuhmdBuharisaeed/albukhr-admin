@@ -70,6 +70,19 @@
     const d = new Date(value);
     return Number.isNaN(d.getTime()) ? "Not recorded" : d.toLocaleString();
   }
+
+  function renderApplicantProfile(record, host) {
+    const profile = element("section", "applicant-profile");
+    profile.append(element("h4", "", "Applicant contact and residential location"));
+    addMeta(profile, "International phone (E.164)", record.phone_number || "Not provided in legacy application");
+    addMeta(profile, "Country", record.country);
+    addMeta(profile, "State / Province / Region", record.state_region || "Not provided in legacy application");
+    addMeta(profile, "Local Government / District / County", record.local_government_district || "Not provided in legacy application");
+    addMeta(profile, "City / Town", record.city_town || "Not provided in legacy application");
+    addMeta(profile, "Area / Neighborhood", record.area_neighborhood || "Not provided in legacy application");
+    host.appendChild(profile);
+  }
+
   function renderWalletMigrationReview(record, host) {
     const migrationStatus = String(record.wallet_migration_status || "pending").toLowerCase();
     const panel = element("section", "wallet-migration-review");
@@ -169,7 +182,7 @@
     addMeta(main, "Email (applicant-supplied)", record.contact_email);
     addMeta(main, "Pi Mainnet wallet address", record.pi_wallet_address);
     addMeta(main, "Pi identity", record.applicant_pi_uid || "Not connected yet — expected after invitation is opened in Pi Browser");
-    addMeta(main, "Country", record.country);
+    renderApplicantProfile(record, main);
     addMeta(main, "Occupation", record.occupation);
     addMeta(main, "Primary expertise", record.primary_expertise);
     addMeta(main, "Submitted", displayDate(record.created_at));
