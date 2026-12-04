@@ -169,16 +169,35 @@
   }
 
   function renderRecord(record) {
-    const card = element("article", "application-record");
-    const main = element("div", "record-main");
-    const header = element("div", "record-header");
-    const titleWrap = element("div");
-    titleWrap.append(
-      element("h3", "", record.full_name || "Unnamed applicant"),
-      element("div", "record-ref", record.application_ref || "Reference unavailable")
+    // Each application is a native, keyboard-accessible collapsible card.
+    const card = element("details", "application-record");
+    const summary = element("summary", "record-summary");
+    const identity = element("div", "record-summary-identity");
+    identity.append(
+      element("h3", "record-summary-name", record.full_name || "Unnamed applicant"),
+      element("span", "record-ref", record.application_ref || "Reference unavailable")
     );
-    header.append(titleWrap, element("span", "record-status", String(record.status || "submitted").replaceAll("_", " ").toUpperCase()));
-    main.appendChild(header);
+    const summaryMeta = element("div", "record-summary-meta");
+    summaryMeta.append(
+      element("span", "record-summary-email", record.contact_email || "Email not provided"),
+      element("span", "record-summary-date", `Submitted: ${displayDate(record.created_at)}`)
+    );
+    const summarySide = element("div", "record-summary-side");
+    summarySide.append(
+      element("span", "record-status", String(record.status || "submitted").replaceAll("_", " ").toUpperCase()),
+      element("span", "record-summary-hint", "Open application")
+    );
+    summary.append(identity, summaryMeta, summarySide);
+
+    // Keep only one application expanded at a time to reduce page length.
+    card.addEventListener("toggle", () => {
+      if (!card.open) return;
+      document.querySelectorAll(".application-record[open]").forEach((other) => {
+        if (other !== card) other.open = false;
+      });
+    });
+
+    const main = element("div", "record-main");
     addMeta(main, "Email (applicant-supplied)", record.contact_email);
     addMeta(main, "Pi Mainnet wallet address", record.pi_wallet_address);
     addMeta(main, "Pi identity", record.applicant_pi_uid || "Not connected yet — expected after invitation is opened in Pi Browser");
@@ -310,7 +329,9 @@
     }
 
     review.append(actions, element("p", "warning-note", "Contributor Application is a pre-invitation review. Pi identity authentication and wallet ownership matching occur when the one-time invitation is opened in Pi Browser."));
-    card.append(main, review);
+    const details = element("div", "record-details");
+    details.append(main, review);
+    card.append(summary, details);
     return card;
   }
 
