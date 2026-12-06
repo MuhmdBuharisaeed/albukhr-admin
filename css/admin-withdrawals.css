@@ -473,3 +473,157 @@ main {
     transition: background-color .15s ease, border-color .15s ease, color .15s ease;
   }
 }
+
+/* Read-only Pi reconciliation evidence inspector */
+.inspection-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.card button.inspect-button {
+  align-self: flex-start;
+  min-height: 42px;
+  color: #fff;
+  background: var(--g);
+  border-color: var(--g);
+}
+
+.card button.inspect-button:hover {
+  color: #fff;
+  background: var(--dark);
+  border-color: var(--dark);
+}
+
+.card button.inspect-button:disabled {
+  color: #fff;
+  background: #668b78;
+  cursor: progress;
+}
+
+.inspection-output:empty {
+  display: none;
+}
+
+.inspection-pending,
+.inspection-error,
+.inspection-result {
+  min-width: 0;
+  padding: 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.inspection-pending {
+  color: var(--muted);
+}
+
+.inspection-error {
+  color: var(--danger);
+  border-color: #e5c4c1;
+}
+
+.inspection-result {
+  border-color: #bdd8c8;
+}
+
+.inspection-result-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.inspection-result-head b {
+  color: var(--g);
+  letter-spacing: .4px;
+}
+
+.inspection-result-head span {
+  padding: 4px 8px;
+  color: var(--dark);
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 900;
+  overflow-wrap: anywhere;
+}
+
+.inspection-result h4 {
+  margin: 14px 0 8px;
+}
+
+.inspection-result p {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.inspection-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.inspection-field {
+  min-width: 0;
+  padding: 9px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.inspection-field span {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.inspection-field b {
+  display: block;
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  font-size: 12px;
+}
+
+.inspection-hash {
+  padding: 9px;
+  background: var(--soft);
+  border-radius: 8px;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+.inspection-safety {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 11px;
+  margin-top: 12px;
+  color: var(--danger);
+  background: #fff5f4;
+  border: 1px solid #e5c4c1;
+  border-radius: 8px;
+}
+
+.inspection-safety span {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 700px) {
+  .card button.inspect-button {
+    width: 100%;
+  }
+
+  .inspection-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
