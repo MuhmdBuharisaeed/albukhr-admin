@@ -6,12 +6,12 @@
   <meta name="theme-color" content="#087a3e">
   <meta name="robots" content="noindex,nofollow">
   <title>ALBUKHR — Withdrawal Review</title>
-  <link rel="stylesheet" href="css/admin-withdrawals.css?v=20261206-withdrawals-css-v2">
+  <link rel="stylesheet" href="css/admin-withdrawals.css?v=20261206-pi-inspector-v1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="js/core/environment-core.js" defer></script>
   <script src="js/core/supabase-core.js" defer></script>
   <script src="js/core/supabase-admin-auth.js" defer></script>
-  <script src="js/admin-withdrawals.js" defer></script>
+  <script src="js/admin-withdrawals.js?v=20261206-pi-inspector-v1" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -61,7 +61,7 @@
       <div class="panel-head">
         <div>
           <h2>A2U Reconciliation Queue</h2>
-          <p>Read-only safety worklist for Finance/Super Admin. Any listed record may have an external Pi payment or an uncertain result.</p>
+          <p>Read-only safety worklist for Finance/Super Admin. Use Pi inspection to compare a selected record with the trusted server-side payment record. Inspection writes an audit event but never releases a payout.</p>
         </div>
         <button id="refreshReconciliationButton">Refresh reconciliation</button>
       </div>
@@ -69,7 +69,7 @@
       <div id="reconciliationRequests" class="requests"></div>
       <div class="notice reconciliation-notice">
         <b>Safety boundary</b>
-        <span>This panel does not create, submit, complete, reverse, confirm or release Pi payments. Do not manually pay or change a listed request until the Pi server-side payment state has been checked and the evidence-based resolution path has been approved and audited.</span>
+        <span>This panel does not create, submit, complete, reverse, confirm or release Pi payments. Inspection only retrieves authoritative payment evidence and records who inspected it. Do not manually pay or change a listed request until the evidence-based resolution path has been approved and audited.</span>
       </div>
     </section>
 
