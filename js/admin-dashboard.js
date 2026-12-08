@@ -82,6 +82,8 @@
     { id: "project-registry", category: "core", title: "Project Registry", description: "Core project registry administration.", roles: ["super_admin", "registry_admin", "core_admin"], href: "admin-project-registry.html", scope: "Registry Admin has Global Mainnet registry scope; Core Admin registry functions remain limited to its assigned Core project.", requireCoreBinding: true },
     { id: "project-approvals", category: "core", title: "Project Approvals", description: "Core Project approval workflow.", roles: ["super_admin", "approval_admin"], href: "admin-project-approvals.html", scope: "Global review module access; individual approval actions are checked by protected RPCs." },
     { id: "core-lifecycle", category: "core", title: "Core Project Lifecycle", description: "Core treasury, liquidity, staking-term readiness and activation.", roles: ["super_admin", "approval_admin", "finance_admin"], href: "admin-core-lifecycle.html", scope: "Module access only; lifecycle and financial decisions retain separate server-side gates." },
+    { id: "core-treasury-configuration", category: "core", title: "Core Treasury Configuration", description: "Configure each Mainnet Core Project liquidity target against the single Governance-activated Global Receiving Wallet.", roles: ["super_admin", "approval_admin", "finance_admin"], href: "admin-core-treasury.html", scope: "Super Admin and Finance Admin may configure targets; Approval Admin access is read-only. The page and protected RPC enforce these limits." },
+    { id: "global-wallet-registry", category: "core", title: "Global Receiving Wallet Registry", description: "Submit wallet candidates and inspect the independent verification and Governance activation workflow.", roles: [], activeAdminOnly: true, href: "admin-global-wallet-registry.html", scope: "The page is discoverable to active Admins; its trusted Mainnet RPC grants records and actions only to eligible financial-control roles and enforces separation of duties." },
     { id: "staking-contract", category: "core", title: "Staking Contract V2", description: "Review approved Core staking terms and publish them through the secured V2 publication gate.", roles: ["super_admin", "approval_admin", "finance_admin"], href: "admin-staking-contract-v2.html", scope: "Publication remains subject to the secured V2 gate and backend checks." },
 
     { id: "contributor-applications", category: "contributors", title: "Contributor Applications", description: "Review Form One submissions, inspect applicant details, verify migration, record decisions and issue onboarding invitations.", roles: ["super_admin"], href: "admin-contributor-applications.html", scope: "Super Admin only. The page independently verifies the active Mainnet Admin context." },
@@ -135,7 +137,7 @@
 
   function roleAccessStatus(admin, module) {
     if (module.activeAdminOnly) {
-      return { state: "allowed", reason: "Active Admin session" };
+      return { state: "allowed", reason: module.id === "global-wallet-registry" ? "Active Admin session; page-level financial-control authorization still applies" : "Active Admin session" };
     }
 
     const assigned = module.roles.filter((role) => isAssigned(admin, role));
