@@ -1,8 +1,10 @@
 /*
  * ALBUKHR Mainnet Core Section 11 — server-verified disclosure upload UI.
  * Additive companion to admin-core-project-preparation.js.
- * Keeps the existing preparation RPC workflow; replaces only Section 11's
- * generic browser-to-Storage disclosure upload controls.
+ *
+ * The existing Core Admin permission model and preparation RPC workflow remain
+ * authoritative. This file only renders and operates the two server-verified
+ * Section 11 PDF controls. It does not create roles, drafts, or submissions.
  */
 (function (window, document) {
   "use strict";
@@ -19,7 +21,6 @@
 
   const fileState = new Map();
   const idempotencyKeys = new Map();
-  let schemaPromise = null;
   let decorateQueued = false;
   let submitReplayButton = null;
   let uploadBusy = false;
@@ -31,10 +32,12 @@
   function mainnetClient() {
     const env = window.ALBukhrEnvironment;
     const core = window.ALBUKHR_SUPABASE;
-    if (!env || typeof env.isKnown !== "function" || typeof env.isMainnet !== "function" || !env.isKnown() || !env.isMainnet()) {
+    if (!env || typeof env.isKnown !== "function" || typeof env.isMainnet !== "function" ||
+        !env.isKnown() || !env.isMainnet()) {
       throw new Error("Core Disclosure upload is available only on the approved Mainnet Admin host.");
     }
-    if (!core || !core.client || clean(core.network).toLowerCase() !== MAINNET || clean(core.environment).toLowerCase() !== MAINNET) {
+    if (!core || !core.client || clean(core.network).toLowerCase() !== MAINNET ||
+        clean(core.environment).toLowerCase() !== MAINNET) {
       throw new Error("The Admin Supabase Core is not connected to Mainnet.");
     }
     return core.client;
@@ -53,22 +56,6 @@
   function activeProjectId() {
     const picker = document.getElementById("projectPicker");
     return clean(picker && picker.value);
-  }
-
-  function getSchema() {
-    if (!schemaPromise) {
-      schemaPromise = rpc("get_core_project_preparation_form_schema")
-        .then((result) => {
-          if (!result || result.success !== true || clean(result.network).toLowerCase() !== MAINNET || !Array.isArray(result.sections)) {
-            throw new Error("The Mainnet Core preparation schema could not be verified.");
-          }
-          const section = result.sections.find((item) => clean(item.section_code) === SECTION_CODE);
-          if (!section || !clean(section.title)) throw new Error("Core Section 11 schema was not found.");
-          return section;
-        })
-        .catch((error) => { schemaPromise = null; throw error; });
-    }
-    return schemaPromise;
   }
 
   async function getSectionContext(projectId) {
@@ -90,7 +77,9 @@
     const auth = window.AlbukhrSupabaseAdminAuth;
     if (!auth || typeof auth.getSession !== "function") throw new Error("ALBUKHR Admin Auth is unavailable.");
     const session = await auth.getSession();
-    if (!session || !session.user || !clean(session.access_token)) throw new Error("Your Admin session has expired. Sign in again.");
+    if (!session || !session.user || !clean(session.access_token)) {
+      throw new Error("Your Admin session has expired. Sign in again.");
+    }
     return session;
   }
 
@@ -105,7 +94,9 @@
 
   function uuid() {
     if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
-    if (!window.crypto || typeof window.crypto.getRandomValues !== "function") throw new Error("Secure random ID generation is unavailable.");
+    if (!window.crypto || typeof window.crypto.getRandomValues !== "function") {
+      throw new Error("Secure random ID generation is unavailable.");
+    }
     const bytes = new Uint8Array(16);
     window.crypto.getRandomValues(bytes);
     bytes[6] = (bytes[6] & 15) | 64;
@@ -161,28 +152,67 @@
     }
   }
 
-  function renderDocumentRow(projectId, doc, currentVersion, panel, editable) {
+  function setPageStatus(message, isError) {
+    const status = document.getElementById("pageStatus");
+    if (!status) return;
+    status.textContent = clean(message);
+    status.className = "page-status" + (isError ? " error" : "");
+  }
+
+  function renderFileDetails(host, record) {
+    host.replaceChildren();
+    if (!record) {
+      host.textContent = "No PDF selected in this page session.";
+      return;
+    }
+    host.appendChild(make("span", "core-disclosure-file-name",
+      record.name + " · " + Number(record.size).toLocaleString() + " bytes"));
+    host.appendChild(make("code", "core-disclosure-hash", record.sha256 || "Calculating SHA-256…"));
+  }
+
+  function populateLinkageIfReady(projectId, panel) {
+    const investor = fileState.get(fileKey(projectId, "investor_disclosure"));
+    const consent = fileState.get(fileKey(projectId, "consent_terms"));
+    if (!investor || !consent || !investor.sha256 || !consent.sha256) return false;
+    const card = panel.closest(".section-card");
+    const field = card && card.querySelector('[data-field-code="disclosure_consent_linkage"]');
+    if (!field) return false;
+    const linkageText = JSON.stringify(linkageFromValues({
+      investor_disclosure: investor.sha256,
+      consent_terms: consent.sha256
+    }), null, 2);
+    field.value = linkageText;
+    const upload = panel.querySelector("button");
+    const savedVersion = clean(panel.dataset.savedVersionId);
+    const savedLinkage = clean(panel.dataset.savedLinkage);
+    if (upload) upload.disabled = !(savedVersion && savedLinkage === linkageText);
+    showStatus(panel, savedLinkage === linkageText
+      ? "Both hashes match the saved draft. The documents can now be uploaded to this exact version."
+      : "Both hashes are ready. Save this draft once before uploading the PDFs.", false);
+    return true;
+  }
+
+  function renderDocumentRow(projectId, doc, panel, editable) {
     const row = make("div", "core-disclosure-doc-row");
     row.dataset.documentType = doc.type;
     row.appendChild(make("h5", "", doc.label));
 
-    const fileWrap = make("label", "core-disclosure-file-label", "Choose PDF (maximum 10 MiB)");
+    const label = make("label", "core-disclosure-file-label", "Choose PDF (maximum 10 MiB)");
     const input = document.createElement("input");
     input.type = "file";
     input.accept = ".pdf,application/pdf";
     input.disabled = !editable;
     input.setAttribute("aria-label", "Choose " + doc.label + " PDF");
-    fileWrap.appendChild(input);
-    row.appendChild(fileWrap);
+    label.appendChild(input);
+    row.appendChild(label);
 
     const details = make("div", "core-disclosure-file-details");
     details.dataset.documentDetails = doc.type;
     row.appendChild(details);
 
     const key = fileKey(projectId, doc.type);
-    const state = fileState.get(key);
-    if (state) renderFileDetails(details, state);
-    else details.textContent = "No PDF selected in this page session.";
+    const selected = fileState.get(key);
+    renderFileDetails(details, selected || null);
 
     input.addEventListener("change", async () => {
       const file = input.files && input.files[0];
@@ -221,38 +251,6 @@
     return row;
   }
 
-  function renderFileDetails(host, record) {
-    host.replaceChildren();
-    if (!record) {
-      host.textContent = "No PDF selected in this page session.";
-      return;
-    }
-    host.appendChild(make("span", "core-disclosure-file-name", record.name + " · " + Number(record.size).toLocaleString() + " bytes"));
-    host.appendChild(make("code", "core-disclosure-hash", record.sha256 || "Calculating SHA-256…"));
-  }
-
-  function populateLinkageIfReady(projectId, panel) {
-    const investor = fileState.get(fileKey(projectId, "investor_disclosure"));
-    const consent = fileState.get(fileKey(projectId, "consent_terms"));
-    if (!investor || !consent || !investor.sha256 || !consent.sha256) return false;
-    const card = panel.closest(".section-card");
-    const field = card && card.querySelector('[data-field-code="disclosure_consent_linkage"]');
-    if (!field) return false;
-    const linkageText = JSON.stringify(linkageFromValues({
-      investor_disclosure: investor.sha256,
-      consent_terms: consent.sha256
-    }), null, 2);
-    field.value = linkageText;
-    const upload = panel.querySelector("button");
-    const savedVersion = clean(panel.dataset.savedVersionId);
-    const savedLinkage = clean(panel.dataset.savedLinkage);
-    if (upload) upload.disabled = !(savedVersion && savedLinkage === linkageText);
-    showStatus(panel, savedLinkage === linkageText
-      ? "Both hashes match the saved draft. The documents can now be uploaded to this exact version."
-      : "Both hashes are ready. Save this draft once before uploading the PDFs.", false);
-    return true;
-  }
-
   function buildPanel(projectId, section, card) {
     const old = card.querySelector(".core-disclosure-upload-panel");
     if (old) old.remove();
@@ -260,14 +258,17 @@
     const panel = make("section", "core-disclosure-upload-panel");
     panel.setAttribute("aria-label", "Investor Disclosure and Consent Terms server verification");
     panel.appendChild(make("h4", "", "Investor Disclosure & Consent Documents"));
-    panel.appendChild(make("p", "core-disclosure-intro", "Attach the final PDFs to Section 11. Their SHA-256 digests are placed in the disclosure linkage field, then the Mainnet API independently recalculates each file hash before registering it."));
+    panel.appendChild(make("p", "core-disclosure-intro",
+      "Attach the final PDFs to Section 11. Their SHA-256 digests are placed in the disclosure linkage field, then the Mainnet API independently recalculates each file hash before registering it."));
 
     const current = section.current_version || null;
     const form = card.querySelector(".section-form");
-    const hasSavePermission = Boolean(form && Array.from(form.querySelectorAll("button")).some((button) => clean(button.textContent).toLowerCase() === "save draft"));
+    const hasSavePermission = Boolean(form && Array.from(form.querySelectorAll("button"))
+      .some((button) => clean(button.textContent).toLowerCase() === "save draft"));
     const editable = hasSavePermission && ["not_started", "draft", "changes_required"].includes(clean(section.section_state));
+
     const rows = make("div", "core-disclosure-doc-grid");
-    DOCUMENTS.forEach((doc) => rows.appendChild(renderDocumentRow(projectId, doc, current, panel, editable)));
+    DOCUMENTS.forEach((doc) => rows.appendChild(renderDocumentRow(projectId, doc, panel, editable)));
     panel.appendChild(rows);
 
     const actions = make("div", "core-disclosure-actions");
@@ -277,8 +278,9 @@
     actions.appendChild(upload);
     panel.appendChild(actions);
 
-    panel.appendChild(make("p", "core-disclosure-note", "Required sequence: select both PDFs → save Section 11 draft once → upload both PDFs → submit that same draft. Do not save a new draft after upload; a new immutable version requires both documents to be uploaded again."));
-    panel.appendChild(make("p", "core-disclosure-status", "",));
+    panel.appendChild(make("p", "core-disclosure-note",
+      "Required sequence: select both PDFs → save Section 11 draft once → upload both PDFs → submit that same draft. Do not save a new draft after upload; a new immutable version requires both documents to be uploaded again."));
+    panel.appendChild(make("p", "core-disclosure-status", ""));
     const status = panel.lastElementChild;
     status.dataset.coreDisclosureStatus = "true";
     status.setAttribute("role", "status");
@@ -300,9 +302,10 @@
     const saved = parseLinkage(current && current.payload && current.payload.disclosure_consent_linkage);
     panel.dataset.savedVersionId = clean(current && current.id);
     panel.dataset.savedLinkage = saved ? JSON.stringify(linkageFromValues(saved), null, 2) : "";
-    const attachedInvestor = saved && matchingEvidence(current, "investor_disclosure", saved.investor_disclosure);
-    const attachedConsent = saved && matchingEvidence(current, "consent_terms", saved.consent_terms);
-    const allAttached = Boolean(attachedInvestor && attachedConsent);
+    const allAttached = Boolean(saved &&
+      matchingEvidence(current, "investor_disclosure", saved.investor_disclosure) &&
+      matchingEvidence(current, "consent_terms", saved.consent_terms));
+
     if (current && current.version_state === "draft" && allAttached) {
       showStatus(panel, "Both documents are attached to this exact draft version. The Section 11 draft is ready for submission.", false);
       upload.disabled = true;
@@ -312,35 +315,59 @@
       upload.disabled = true;
     } else {
       showStatus(panel, "Select both PDFs and save the draft before uploading.", false);
-      upload.disabled = false;
+      upload.disabled = true;
     }
+
     if (current && current.version_state === "draft" && !allAttached) {
       const bothReady = DOCUMENTS.every((doc) => {
         const item = fileState.get(fileKey(projectId, doc.type));
-        return item && item.file && item.sha256;
+        return Boolean(item && item.file && item.sha256);
       });
-      const exactLinkage = Boolean(saved && panel.dataset.savedLinkage === JSON.stringify(linkageFromValues(saved), null, 2));
-      upload.disabled = !(bothReady && exactLinkage);
+      upload.disabled = !(bothReady && Boolean(saved) &&
+        panel.dataset.savedLinkage === JSON.stringify(linkageFromValues(saved), null, 2));
     }
     return panel;
   }
 
-  function sectionCardFor(title) {
-    return Array.from(document.querySelectorAll("#sectionsList .section-card")).find((card) => {
-      const heading = card.querySelector(".section-card-head h3");
-      return heading && clean(heading.textContent) === clean(title);
-    }) || null;
+  // Find Section 11 by its stable field code, not by a display title returned
+  // from a second schema RPC. This avoids fragile title-text coupling and
+  // removes an unnecessary duplicate schema request from the page load path.
+  function sectionCardFor() {
+    return Array.from(document.querySelectorAll("#sectionsList .section-card")).find((card) =>
+      Boolean(card.querySelector('.section-form [data-field-code="disclosure_consent_linkage"]'))
+    ) || null;
   }
 
   async function decorate() {
-    if (!activeProjectId()) return;
     const projectId = activeProjectId();
-    const [schemaSection, context] = await Promise.all([getSchema(), getSectionContext(projectId)]);
-    const card = sectionCardFor(schemaSection.title);
-    if (!card) return;
+    const card = sectionCardFor();
+    if (!projectId || !card) return;
     if (card.dataset.coreDisclosureProject === projectId && card.querySelector(".core-disclosure-upload-panel")) return;
+
+    const context = await getSectionContext(projectId);
+    if (card.isConnected !== true || sectionCardFor() !== card || activeProjectId() !== projectId) return;
     card.dataset.coreDisclosureProject = projectId;
     buildPanel(projectId, context.section, card);
+  }
+
+  function showLoadError(error) {
+    const card = sectionCardFor();
+    const message = "Section 11 disclosure controls could not load: " +
+      clean(error && error.message || "Mainnet workspace verification failed.") +
+      ". Do not use the generic evidence uploader for Investor Disclosure or Consent Terms. Refresh after the Admin connection is stable.";
+    if (card) {
+      let note = card.querySelector(".core-disclosure-load-error");
+      if (!note) {
+        note = make("p", "validation-error core-disclosure-load-error", "");
+        note.setAttribute("role", "alert");
+        const form = card.querySelector(".section-form");
+        if (form && form.parentNode) form.parentNode.insertBefore(note, form.nextSibling);
+        else card.querySelector(".section-body")?.prepend(note);
+      }
+      note.textContent = message;
+    }
+    setPageStatus(message, true);
+    console.warn("[ALBUKHR CORE DISCLOSURE UI]", error);
   }
 
   function scheduleDecorate() {
@@ -348,8 +375,11 @@
     decorateQueued = true;
     Promise.resolve().then(async () => {
       decorateQueued = false;
-      try { await decorate(); }
-      catch (error) { console.warn("[ALBUKHR CORE DISCLOSURE UI]", error); }
+      try {
+        await decorate();
+      } catch (error) {
+        showLoadError(error);
+      }
     });
   }
 
@@ -360,13 +390,6 @@
 
   function isDisclosureButton(button, textValue) {
     return Boolean(button && clean(button.textContent).toLowerCase() === textValue.toLowerCase());
-  }
-
-  function setPageStatus(message, isError) {
-    const status = document.getElementById("pageStatus");
-    if (!status) return;
-    status.textContent = clean(message);
-    status.className = "page-status" + (isError ? " error" : "");
   }
 
   function readCurrentLinkage(form) {
@@ -402,19 +425,21 @@
       if (!linkageText) {
         event.preventDefault();
         event.stopImmediatePropagation();
-        const panel = card.querySelector(".core-disclosure-upload-panel");
-        showStatus(panel, "Select both final PDFs and wait for both SHA-256 digests before saving this new draft.", true);
+        showStatus(card.querySelector(".core-disclosure-upload-panel"),
+          "Select both final PDFs and wait for both SHA-256 digests before saving this new draft.", true);
         return;
       }
       const field = form && form.querySelector('[data-field-code="disclosure_consent_linkage"]');
       if (!field) {
         event.preventDefault();
         event.stopImmediatePropagation();
-        showStatus(card.querySelector(".core-disclosure-upload-panel"), "The Section 11 disclosure linkage field is missing. No draft was saved.", true);
+        showStatus(card.querySelector(".core-disclosure-upload-panel"),
+          "The Section 11 disclosure linkage field is missing. No draft was saved.", true);
         return;
       }
       field.value = linkageText;
-      showStatus(card.querySelector(".core-disclosure-upload-panel"), "Document hashes added to the Section 11 linkage field. Saving the new immutable draft…", false);
+      showStatus(card.querySelector(".core-disclosure-upload-panel"),
+        "Document hashes added to the Section 11 linkage field. Saving the new immutable draft…", false);
       return;
     }
 
@@ -435,9 +460,12 @@
       if (!visibleLinkage) throw new Error("Section 11 must contain valid Investor Disclosure and Consent Terms SHA-256 linkage.");
       const { section } = await getSectionContext(projectId);
       const version = section.current_version;
-      if (!version || version.version_state !== "draft") throw new Error("Submit the current saved Section 11 draft, not an older or locked version.");
+      if (!version || version.version_state !== "draft") {
+        throw new Error("Submit the current saved Section 11 draft, not an older or locked version.");
+      }
       const storedLinkage = parseLinkage(version.payload && version.payload.disclosure_consent_linkage);
-      if (!storedLinkage || storedLinkage.investor_disclosure !== visibleLinkage.investor_disclosure || storedLinkage.consent_terms !== visibleLinkage.consent_terms) {
+      if (!storedLinkage || storedLinkage.investor_disclosure !== visibleLinkage.investor_disclosure ||
+          storedLinkage.consent_terms !== visibleLinkage.consent_terms) {
         throw new Error("The visible document linkage differs from the saved draft. Save a new draft and upload both PDFs again.");
       }
       if (!matchingEvidence(version, "investor_disclosure", storedLinkage.investor_disclosure) ||
@@ -475,6 +503,7 @@
       cache: "no-store",
       credentials: "omit"
     });
+
     let payload;
     try { payload = await response.json(); }
     catch (_) { throw new Error("Mainnet API returned an unreadable document verification response."); }
@@ -498,22 +527,29 @@
     try {
       const { section } = await getSectionContext(projectId);
       const version = section.current_version;
-      if (!version || version.version_state !== "draft") throw new Error("Save Section 11 as a draft before uploading these PDFs.");
-      if (clean(panel.dataset.savedVersionId) !== clean(version.id)) throw new Error("The displayed upload controls belong to an older draft. Refresh the Section 11 workspace before uploading.");
+      if (!version || version.version_state !== "draft") {
+        throw new Error("Save Section 11 as a draft before uploading these PDFs.");
+      }
+      if (clean(panel.dataset.savedVersionId) !== clean(version.id)) {
+        throw new Error("The displayed upload controls belong to an older draft. Refresh the Section 11 workspace before uploading.");
+      }
       const session = await currentSession();
-      if (clean(version.created_by) !== clean(session.user.id)) throw new Error("Only the Admin who created this current draft can attach its disclosure documents.");
+      if (clean(version.created_by) !== clean(session.user.id)) {
+        throw new Error("Only the Admin who created this current draft can attach its disclosure documents.");
+      }
       const linkage = parseLinkage(version.payload && version.payload.disclosure_consent_linkage);
       if (!linkage) throw new Error("Save the Section 11 draft with both document SHA-256 values before uploading.");
 
       for (const doc of DOCUMENTS) {
         const digest = linkage[doc.type];
-        if (matchingEvidence(version, doc.type, digest)) {
-          showStatus(panel, doc.label + " is already attached to this exact draft version.", false);
-          continue;
-        }
+        if (matchingEvidence(version, doc.type, digest)) continue;
         const record = fileState.get(fileKey(projectId, doc.type));
-        if (!record || !record.file || !record.sha256) throw new Error("Select both PDFs again in this page session. Missing: " + doc.label + ".");
-        if (record.sha256 !== digest) throw new Error(doc.label + " hash does not match the saved Section 11 linkage. Save a new draft before uploading.");
+        if (!record || !record.file || !record.sha256) {
+          throw new Error("Select both PDFs again in this page session. Missing: " + doc.label + ".");
+        }
+        if (record.sha256 !== digest) {
+          throw new Error(doc.label + " hash does not match the saved Section 11 linkage. Save a new draft before uploading.");
+        }
         showStatus(panel, "Sending " + doc.label + " to the Mainnet API for server-side SHA-256 verification…", false);
         await postDocument(projectId, version.id, doc, record);
         record.uploadedVersionId = version.id;
@@ -529,7 +565,8 @@
         throw new Error("The API upload finished, but both document records could not yet be confirmed on this exact draft version. Refresh and inspect before submitting.");
       }
 
-      showStatus(panel, "Both PDFs have been server-verified and attached to Section 11 draft version " + version.version_no + ". You may now submit this same draft for review.", false);
+      showStatus(panel, "Both PDFs have been server-verified and attached to Section 11 draft version " +
+        version.version_no + ". You may now submit this same draft for review.", false);
       setPageStatus("Investor Disclosure and Consent Terms verified by the Mainnet API.", false);
       const refreshButton = document.getElementById("refreshButton");
       if (refreshButton && !refreshButton.disabled) refreshButton.click();
