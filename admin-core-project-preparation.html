@@ -7,11 +7,13 @@
   <meta name="robots" content="noindex,nofollow">
   <title>ALBUKHR — Core Project Preparation</title>
   <link rel="stylesheet" href="css/admin-core-project-preparation.css">
+  <link rel="stylesheet" href="css/core-disclosure-upload-ui.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="js/core/environment-core.js" defer></script>
   <script src="js/core/supabase-core.js" defer></script>
   <script src="js/core/supabase-admin-auth.js" defer></script>
   <script src="js/admin-core-project-preparation.js" defer></script>
+  <script src="js/core-disclosure-upload-ui.js" defer></script>
   <script src="js/admin-core-project-preparation-accordion.js" defer></script>
 </head>
 <body>
@@ -147,7 +149,7 @@
 
       <section class="notice-panel muted">
         <b>Private Core evidence storage</b>
-        <p>Evidence is stored in a dedicated private Mainnet Core bucket. Uploads attach only to the current saved draft version, are limited to 10 MiB and approved PDF/image/CSV/XLSX MIME types, and are copied into the submitted version's audit lineage. The browser computes the SHA-256 value; the database records that value but does not independently recalculate the file bytes. Existing Treasury and custody evidence remains governed by the financial-custody system.</p>
+        <p>Standard preparation evidence continues to use the existing private Mainnet Core bucket and browser-calculated digest registration. Section 11 Investor Disclosure and Consent Terms use the Mainnet API to recalculate each PDF's SHA-256 server-side and bind the verified files to the exact saved draft version. Treasury and custody evidence remains governed by the financial-custody system.</p>
       </section>
     </section>
   </main>
