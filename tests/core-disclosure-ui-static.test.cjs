@@ -16,10 +16,23 @@ test("Section 11 UI is Mainnet-only and uses the existing Admin API host", () =>
   assert.match(js, /clean\(result\.project\.project_type\)\.toLowerCase\(\) !== "core"/);
 });
 
+test("Section 11 panel is located by stable field code, not display-title matching", () => {
+  assert.match(js, /sectionCardFor\(\)/);
+  assert.match(js, /data-field-code="disclosure_consent_linkage"/);
+  assert.doesNotMatch(js, /get_core_project_preparation_form_schema/);
+  assert.doesNotMatch(js, /sectionCardFor\(schemaSection\.title\)/);
+});
+
+test("failed disclosure UI decoration is visible and warns against generic evidence upload", () => {
+  assert.match(js, /showLoadError\(error\)/);
+  assert.match(js, /core-disclosure-load-error/);
+  assert.match(js, /Do not use the generic evidence uploader/);
+});
+
 test("only the two required disclosure document types are registered by this UI", () => {
   assert.match(js, /type: "investor_disclosure"/);
   assert.match(js, /type: "consent_terms"/);
-  assert.match(js, /Content-Type|"Content-Type": "application\/pdf"/);
+  assert.match(js, /"Content-Type": "application\/pdf"/);
 });
 
 test("raw PDF upload requires bearer authentication, idempotency and document headers", () => {
