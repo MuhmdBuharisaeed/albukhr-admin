@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const controllerPath = path.join(__dirname, "..", "admin-core-auto-activation.js");
+const controllerPath = path.join(__dirname, "..", "js", "admin-core-auto-activation.js");
 const controller = fs.readFileSync(controllerPath, "utf8");
 
 test("Admin sidecar uses the established Mainnet Supabase Core only", () => {
@@ -51,4 +51,15 @@ test("manual activation is not replaced by the sidecar", () => {
   assert.doesNotMatch(controller, /RPC_ACTIVATE\s*=/);
   assert.match(controller, /get_core_project_activation_readiness_status_v1/);
   assert.match(controller, /activateButton\.disabled = !allowed/);
+});
+
+
+test("sidecar uses the exact environment-core global exported by the existing lifecycle page", () => {
+  assert.match(controller, /window\.AlbukhrEnvironment/);
+  assert.doesNotMatch(controller, /window\.ALBukhrEnvironment/);
+});
+
+test("global activation hold is clearly limited to managed Core Slots 1-6", () => {
+  assert.match(controller, /all managed Mainnet Core Projects \(Slots 1–6\)/);
+  assert.match(controller, /HAUWAL Slot 7 remains outside this control/);
 });
