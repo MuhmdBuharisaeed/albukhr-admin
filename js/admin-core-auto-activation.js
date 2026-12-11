@@ -44,7 +44,7 @@
   }
 
   function getClient() {
-    const env = window.ALBukhrEnvironment;
+    const env = window.AlbukhrEnvironment;
     const core = window.ALBUKHR_SUPABASE;
     if (!env || typeof env.isKnown !== "function" || !env.isKnown() ||
         typeof env.isMainnet !== "function" || !env.isMainnet()) {
@@ -235,7 +235,7 @@
   }
 
   async function setHold(projectId, hold, button, globalScope) {
-    const scopeText = globalScope ? "all Mainnet Core Projects" : "this Mainnet Core Project";
+    const scopeText = globalScope ? "all managed Mainnet Core Projects (Slots 1–6)" : "this managed Mainnet Core Project";
     const stateText = hold ? "place an activation hold on " : "release the activation hold on ";
     const reason = window.prompt(
       "Enter a reason (at least 10 characters) to " + stateText + scopeText + ".",
@@ -283,7 +283,7 @@
     }
     const held = currentGlobalHold();
     state.textContent = held
-      ? "GLOBAL ACTIVATION HOLD IS ACTIVE"
+      ? "GLOBAL ACTIVATION HOLD IS ACTIVE · SLOTS 1–6"
       : "No global activation hold is active";
     button.textContent = held ? "Release global activation hold" : "Place global activation hold";
     button.dataset.hold = held ? "false" : "true";
@@ -301,7 +301,7 @@
     const head = element("div", "head");
     const copy = element("div");
     copy.appendChild(element("strong", "", "Super Admin · Global Core Activation Control"));
-    copy.appendChild(element("p", "muted", "A global activation hold blocks both automatic and manual activation of not-yet-active Core Projects. It does not suspend projects already ACTIVE."));
+    copy.appendChild(element("p", "muted", "A global activation hold blocks automatic and manual activation for managed Core Slots 1–6 only. HAUWAL Slot 7 remains outside this control. It does not suspend projects already ACTIVE."));
     const state = element("span", "state", "Checking global activation hold…");
     state.id = "coreAutoGlobalHoldState";
     const button = element("button", "primary", "Checking…");
