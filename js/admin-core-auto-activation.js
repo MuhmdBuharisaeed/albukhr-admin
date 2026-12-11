@@ -2,12 +2,9 @@
  * ALBUKHR Mainnet Core Auto-Activation Admin Controls
  * Additive sidecar for admin-core-lifecycle.html.
  *
- * Preserves the existing manual activate_core_project() button and its
- * server-side Super Admin / Finance Admin / Approval Admin permissions.
- * Adds:
- *   - server-authoritative final activation readiness details;
- *   - Super Admin-only pre-liquidity readiness evaluation;
- *   - Super Admin-only global/project activation holds.
+ * Applies the same server-authoritative readiness, activation snapshot,
+ * pre-liquidity evaluation and Super Admin hold controls to Core Slots 1-7.
+ * HAUWAL Slot 7 has no separate manual-only path or UI exclusion.
  *
  * This file never writes public.projects or any financial ledger directly.
  * The existing pre-liquidity evaluator is called only after an explicit
@@ -235,7 +232,9 @@
   }
 
   async function setHold(projectId, hold, button, globalScope) {
-    const scopeText = globalScope ? "all managed Mainnet Core Projects (Slots 1–6)" : "this managed Mainnet Core Project";
+    const scopeText = globalScope
+      ? "all seven managed Mainnet Core Projects (Slots 1–7)"
+      : "this managed Mainnet Core Project";
     const stateText = hold ? "place an activation hold on " : "release the activation hold on ";
     const reason = window.prompt(
       "Enter a reason (at least 10 characters) to " + stateText + scopeText + ".",
@@ -283,7 +282,7 @@
     }
     const held = currentGlobalHold();
     state.textContent = held
-      ? "GLOBAL ACTIVATION HOLD IS ACTIVE · SLOTS 1–6"
+      ? "GLOBAL ACTIVATION HOLD IS ACTIVE · SLOTS 1–7"
       : "No global activation hold is active";
     button.textContent = held ? "Release global activation hold" : "Place global activation hold";
     button.dataset.hold = held ? "false" : "true";
@@ -301,7 +300,11 @@
     const head = element("div", "head");
     const copy = element("div");
     copy.appendChild(element("strong", "", "Super Admin · Global Core Activation Control"));
-    copy.appendChild(element("p", "muted", "A global activation hold blocks automatic and manual activation for managed Core Slots 1–6 only. HAUWAL Slot 7 remains outside this control. It does not suspend projects already ACTIVE."));
+    copy.appendChild(element(
+      "p",
+      "muted",
+      "A global activation hold blocks automatic and manual activation for all seven managed Mainnet Core Projects (Slots 1–7). It does not suspend projects already ACTIVE."
+    ));
     const state = element("span", "state", "Checking global activation hold…");
     state.id = "coreAutoGlobalHoldState";
     const button = element("button", "primary", "Checking…");
@@ -319,15 +322,8 @@
     const actions = card.querySelector(".actions-row");
     if (!projectId || !actions) return;
 
-    const isReservedHauwal = Number(card.querySelector(".lifecycle-heading small")?.textContent.match(/CORE SLOT\s+(\d+)/i)?.[1]) === 7 ||
-      card.querySelector(".lifecycle-heading p")?.textContent.includes("HAUWAL-6552");
-    if (isReservedHauwal) {
-      // Preserve the entire existing HAUWAL Slot 7 card and manual button:
-      // no new status RPC, disabled-state change, hold, panel or evaluator UI.
-      processedCards.add(card);
-      return;
-    }
-
+    // Every server-returned Mainnet Core card, including HAUWAL Slot 7,
+    // receives the same readiness panel, snapshot status and hold controls.
     processedCards.add(card);
     const panel = element("section", "core-auto-activation");
     panel.dataset.projectId = projectId;
@@ -412,5 +408,5 @@
   }
 
   start();
-  console.info("[ALBUKHR CORE AUTO-ACTIVATION] Admin controls loaded (additive).");
+  console.info("[ALBUKHR CORE AUTO-ACTIVATION] Admin controls loaded for all seven Core slots.");
 })(window, document);
