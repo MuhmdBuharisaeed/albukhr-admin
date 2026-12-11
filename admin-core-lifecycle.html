@@ -54,5 +54,7 @@ async function init(){try{const e=window.AlbukhrEnvironment;if(!e?.isKnown?.()||
 $("refreshButton")?.addEventListener("click",async()=>{try{$("refreshButton").disabled=true;setStatus("Refreshing Core lifecycle workspace...");await load();setStatus("Core lifecycle workspace refreshed.")}catch(e){setStatus(e?.message||"Refresh failed.",true)}finally{$("refreshButton").disabled=false}});$("logoutButton")?.addEventListener("click",async()=>{$("logoutButton").disabled=true;try{await auth().signOut()}finally{location.replace("admin-login.html")}});document.addEventListener("DOMContentLoaded",init);
 })(window,document);
 </script>
+<!-- Additive Mainnet auto-activation controls; preserves existing lifecycle UI and role permissions. -->
+<script src="js/admin-core-auto-activation.js"></script>
 </body>
 </html>
