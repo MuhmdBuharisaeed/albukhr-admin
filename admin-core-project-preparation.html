@@ -3,11 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#087a3e">
+  <meta name="theme-color" content="#075f35">
   <meta name="robots" content="noindex,nofollow">
   <title>ALBUKHR — Core Project Preparation</title>
+  <link rel="stylesheet" href="css/admin-dashboard.css">
   <link rel="stylesheet" href="css/admin-core-project-preparation.css">
   <link rel="stylesheet" href="css/core-disclosure-upload-ui.css">
+  <link rel="stylesheet" href="css/admin-core-project-preparation-control-center.css?v=20261212-core-preparation-v1.0">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="js/core/environment-core.js" defer></script>
   <script src="js/core/supabase-core.js" defer></script>
@@ -18,40 +20,45 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="admin-dashboard.html">
-      <img src="images/file_00000000064c7246ae2d8ac819ddf9fc.png" alt="ALBUKHR">
-      <span><b>ALBUKHR</b><small>ADMINISTRATION</small></span>
+    <a class="brand" href="admin-dashboard.html" aria-label="Back to ALBUKHR Admin Control Center">
+      <img src="images/file_00000000064c7246ae2d8ac819ddf9fc.png" alt="ALBUKHR logo">
+      <span class="brand-copy">
+        <b>ALBUKHR</b>
+        <small>INVESTMENT LIMITED</small>
+        <strong>CORE ADMINISTRATION</strong>
+      </span>
     </a>
-    <div class="top-actions">
-      <span class="network-tag">MAINNET ONLY</span>
-      <a class="secondary-button" href="core-project-preparation-guide.html" target="_blank" rel="noopener noreferrer" aria-label="Open Core Project Preparation User Guide">User Guide</a>
-      <button id="logoutButton" type="button" class="secondary-button">Sign out</button>
+    <div class="topbar-actions">
+      <span class="network-pill"><i aria-hidden="true"></i> MAINNET</span>
+      <a class="logout-button guide-button" href="core-project-preparation-guide.html" target="_blank" rel="noopener noreferrer">User Guide</a>
+      <button id="logoutButton" type="button" class="logout-button">Sign out</button>
     </div>
   </header>
 
-  <main>
-    <nav class="back-link"><a href="admin-dashboard.html">← Admin Control Center</a></nav>
+  <main class="dashboard-shell preparation-shell">
+    <nav class="preparation-back"><a href="admin-core-project-workspace.html">← Core Project Workspace</a></nav>
 
-    <section class="hero">
+    <section class="hero preparation-hero" aria-labelledby="preparationTitle">
       <div>
-        <small>CORE PROJECT GOVERNANCE</small>
-        <h1>Project Preparation</h1>
+        <span class="eyebrow">MAINNET CORE GOVERNANCE</span>
+        <h1 id="preparationTitle">Core Project Preparation</h1>
         <p>Complete and independently review every required preparation section before the project can request liquidity.</p>
       </div>
-      <strong id="securityState">VERIFYING SECURITY</strong>
+      <strong id="securityState" class="security-state"><span class="state-dot"></span> VERIFYING SECURITY</strong>
     </section>
 
     <div id="pageStatus" class="page-status" role="status" aria-live="polite">Verifying Mainnet Admin session…</div>
 
-    <section id="deniedPanel" class="panel hidden" aria-live="polite">
+    <section id="deniedPanel" class="panel denied-panel hidden" aria-live="polite">
+      <span class="eyebrow">CORE PREPARATION ACCESS</span>
       <h2>Preparation access unavailable</h2>
       <p id="deniedMessage">This account has no authorized Mainnet Core preparation scope.</p>
     </section>
 
-    <section id="workspacePanel" class="hidden">
+    <section id="workspacePanel" class="preparation-content hidden" aria-label="Authorized Core Project preparation workspace">
       <section class="panel project-toolbar">
         <div class="project-select-wrap">
-          <label for="projectPicker">Mainnet Core Project</label>
+          <label for="projectPicker">MAINNET CORE PROJECT</label>
           <select id="projectPicker" aria-label="Select Mainnet Core Project"></select>
         </div>
         <div class="toolbar-actions">
@@ -62,7 +69,7 @@
 
       <section class="project-heading">
         <div>
-          <small id="projectCode">CORE PROJECT</small>
+          <span class="eyebrow" id="projectCode">CORE PROJECT</span>
           <h2 id="projectName">Loading project…</h2>
           <p id="projectMeta">Server-authorized Mainnet project scope</p>
         </div>
@@ -94,7 +101,8 @@
 
       <section class="section-intro">
         <div>
-          <h2>Preparation sections</h2>
+          <span class="eyebrow">REQUIRED PROJECT RECORDS</span>
+          <h2>Preparation Sections</h2>
           <p>Each step is collapsed by default. Select a step to open its form, evidence and review details. Only one step stays open at a time. Core Admins edit their assigned project; reviewers assess the exact submitted version and cannot approve their own submission.</p>
         </div>
         <span id="sectionCountLabel">11 REQUIRED SECTIONS</span>
@@ -105,6 +113,7 @@
       <section id="reviewerAdminPanel" class="panel reviewer-admin-panel hidden" aria-labelledby="reviewerAdminHeading">
         <div class="reviewer-admin-heading">
           <div>
+            <span class="eyebrow">INDEPENDENT REVIEW GOVERNANCE</span>
             <h2 id="reviewerAdminHeading">Core Project Reviewer Appointments</h2>
             <p>Super Admin only. Appointments are project-scoped and use the existing financial-control approval workflow where applicable.</p>
           </div>
@@ -152,6 +161,12 @@
         <p>Standard preparation evidence continues to use the existing private Mainnet Core bucket and browser-calculated digest registration. Section 11 Investor Disclosure and Consent Terms use the Mainnet API to recalculate each PDF's SHA-256 server-side and bind the verified files to the exact saved draft version. Treasury and custody evidence remains governed by the financial-custody system.</p>
       </section>
     </section>
+
+    <footer class="page-footer preparation-footer">
+      <img src="images/file_00000000064c7246ae2d8ac819ddf9fc.png" alt="" loading="lazy">
+      <b>ALBUKHR INVESTMENT LIMITED</b>
+      <span>Core Project Preparation · Mainnet</span>
+    </footer>
   </main>
 </body>
 </html>
