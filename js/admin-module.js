@@ -17,8 +17,8 @@
     registry: ["Project Registry", "Core project registry administration.", ["super_admin", "registry_admin", "core_admin"], "Project registry operations use dedicated server-authoritative RPCs."],
     approvals: ["Project Approvals", "Core Project approval workflow.", ["super_admin", "approval_admin"], "Loading the server-authoritative Core Project approval queue."],
     finance: ["Finance", "Administrative finance oversight.", ["super_admin", "finance_admin"], "Loading Mainnet Finance Oversight."],
-    internal: ["Internal Projects", "Internal project scope administration.", ["super_admin", "internal_admin"], "Internal project operations use scoped server authorization."],
-    external: ["External Projects", "External project scope administration.", ["super_admin", "external_admin"], "External project operations use scoped server authorization."]
+    internal: ["Internal Projects", "Internal Admin is blocked pending complete project-scope enforcement.", ["super_admin", "internal_admin"], "Super Admin overview only; Internal Admin project operations remain disabled until end-to-end scope checks are in place."],
+    external: ["External Projects", "External Admin is blocked pending complete project-scope enforcement.", ["super_admin", "external_admin"], "Super Admin overview only; External Admin project operations remain disabled until end-to-end scope checks are in place."]
   };
 
   function label(v) {
@@ -736,6 +736,32 @@
     }
   }
 
+  /*
+   * Keep direct module URLs aligned with the Admin Dashboard catalogue:
+   * - Internal Admin and External Admin remain blocked until complete scope
+   *   enforcement is enabled across their page and protected RPC workflows.
+   * - Core Admin requires an active, non-revoked Core project binding.
+   */
+  function eligibleModuleRoles(admin, moduleRoles) {
+    const assigned = Array.isArray(admin.roles) ? admin.roles : [];
+    const coreBindings = Array.isArray(admin.core_projects)
+      ? admin.core_projects
+      : [];
+    const hasActiveCoreBinding = coreBindings.some(item =>
+      item &&
+      typeof item === "object" &&
+      item.active === true &&
+      !item.revoked_at
+    );
+
+    return moduleRoles.filter(role => {
+      if (!assigned.includes(role)) return false;
+      if (role === "internal_admin" || role === "external_admin") return false;
+      if (role === "core_admin" && !hasActiveCoreBinding) return false;
+      return true;
+    });
+  }
+
   async function init() {
     try {
       status("Loading ALBUKHR security core...");
@@ -785,11 +811,13 @@
       $("securityState").textContent =
         m.verified ? "Authenticated • AAL2" : "Authenticated";
 
-      if (!mod[2].some(r => (admin.roles || []).includes(r))) {
+      const grantedRoles = eligibleModuleRoles(admin, mod[2]);
+
+      if (!grantedRoles.length) {
         $("authorizationState").textContent = "DENIED";
-        $("authorizationTitle").textContent = "Role authorization required";
+        $("authorizationTitle").textContent = "Role or project-scope authorization required";
         status(
-          "You are authenticated but not authorized for this module.",
+          "You are authenticated but not authorized for this module or its required project scope.",
           true
         );
         return;
@@ -799,7 +827,7 @@
       $("authorizationTitle").textContent =
         "Server-authoritative access granted";
       $("authorizationText").textContent =
-        "Accepted role: " + mod[2].join(" / ");
+        "Accepted role: " + grantedRoles.map(label).join(" / ");
 
       if (key === "approvals") {
         $("workspaceTitle").textContent = "Core Project Approval Queue";
