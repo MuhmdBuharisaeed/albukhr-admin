@@ -6,18 +6,22 @@
   <meta name="theme-color" content="#075f35">
   <meta name="robots" content="noindex,nofollow">
   <title>ALBUKHR — Core Project Workspace</title>
-  <link rel="stylesheet" href="css/admin-core-project-workspace.css?v=20261212-core-workspace-polish-v1">
+  <link rel="stylesheet" href="css/admin-core-project-workspace.css?v=20261212-core-control-center-v1.1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="js/core/environment-core.js" defer></script>
   <script src="js/core/supabase-core.js" defer></script>
   <script src="js/core/supabase-admin-auth.js" defer></script>
-  <script src="js/admin-core-project-workspace.js" defer></script>
+  <script src="js/admin-core-project-workspace.js?v=20261212-core-control-center-v1.1" defer></script>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="admin-dashboard.html" aria-label="ALBUKHR Admin Control Center">
+    <a class="brand" href="admin-dashboard.html" aria-label="Back to ALBUKHR Admin Control Center">
       <img src="images/file_00000000064c7246ae2d8ac819ddf9fc.png" alt="ALBUKHR logo">
-      <span class="brand-copy"><b>ALBUKHR</b><small>INVESTMENT LIMITED</small><strong>ADMINISTRATION</strong></span>
+      <span class="brand-copy">
+        <b>ALBUKHR</b>
+        <small>INVESTMENT LIMITED</small>
+        <strong>CORE ADMINISTRATION</strong>
+      </span>
     </a>
     <div class="topbar-actions">
       <span class="network-pill"><i aria-hidden="true"></i> MAINNET</span>
@@ -25,182 +29,272 @@
     </div>
   </header>
 
-  <main class="workspace-shell">
-    <nav class="back" aria-label="Breadcrumb"><a href="admin-dashboard.html">← Admin Control Center</a></nav>
+  <main class="dashboard-shell">
+    <nav class="back" aria-label="Breadcrumb">
+      <a href="admin-dashboard.html">← Admin Control Center</a>
+    </nav>
 
-    <section class="hero">
-      <div>
-        <span class="eyebrow">CORE PROJECT OPERATIONS</span>
-        <h1>Core Project Workspace</h1>
-        <p>A controlled workspace for the seven official ALBUKHR Core Projects.</p>
+    <section class="hero" aria-labelledby="workspaceTitle">
+      <div class="hero-copy">
+        <span class="eyebrow">MAINNET CORE ADMINISTRATION</span>
+        <h1 id="workspaceTitle">Core Project Workspace</h1>
+        <p>Core Project preparation, governance, liquidity readiness, staking and project-scoped financial operations.</p>
       </div>
-      <strong id="securityState" class="security-state" role="status">Verifying security...</strong>
+      <strong id="securityState" class="security-state" role="status" aria-live="polite"><span class="state-dot"></span> Verifying security…</strong>
     </section>
 
-    <div id="pageStatus" class="status" role="status" aria-live="polite">Checking authorization…</div>
+    <div id="pageStatus" class="page-status" role="status" aria-live="polite">Checking Mainnet Admin authorization…</div>
 
-    <section class="summary" aria-label="Workspace authorization summary">
-      <article><span>Workspace role</span><b id="roleValue">CHECKING</b></article>
-      <article><span>Project scope</span><b id="scopeValue">CHECKING</b></article>
-      <article><span>Security level</span><b id="mfaValue">CHECKING</b></article>
-    </section>
-
-    <section id="deniedPanel" class="panel hidden" aria-live="polite">
-      <h2>Access denied</h2>
-      <p>This workspace is available only to an active Mainnet Core Admin assigned to a Core Project, or an authorized Super Admin.</p>
-    </section>
-
-    <section id="workspacePanel" class="panel hidden">
-      <div class="workspace-head">
+    <section class="authority-panel panel" aria-labelledby="authorityTitle">
+      <div class="panel-heading">
         <div>
-          <span class="eyebrow">SERVER-AUTHORIZED PROJECT SCOPE</span>
-          <h2 id="projectName">Core Project</h2>
-          <p id="projectMeta">Loading server-authorized project scope…</p>
+          <span class="eyebrow">CORE ROLE-BASED AUTHORIZATION</span>
+          <h2 id="authorityTitle">Core Authority &amp; Access Scope</h2>
+          <p>This workspace displays Core administration only. Project access is derived from the Mainnet security context.</p>
         </div>
-        <label id="projectPickerWrap" class="picker hidden">
-          Select Core Project
-          <select id="projectPicker" aria-label="Select Core Project"></select>
-        </label>
+        <span class="verified-pill">Server verified</span>
       </div>
-
-      <div class="stats" aria-label="Selected project summary">
-        <article><span>Project status</span><b id="projectStatus">—</b></article>
-        <article><span>Core slot</span><b id="coreSlot">—</b></article>
-        <article><span>Verified liquidity</span><b id="verifiedLiquidity">—</b></article>
-        <article><span>Treasury status</span><b id="treasuryStatus">—</b></article>
+      <div class="authority-grid">
+        <article class="authority-card">
+          <span>Workspace role</span>
+          <b id="roleValue">CHECKING</b>
+        </article>
+        <article class="authority-card">
+          <span>Core project scope</span>
+          <b id="scopeValue">CHECKING</b>
+        </article>
+        <article class="authority-card">
+          <span>Security level</span>
+          <b id="mfaValue">CHECKING</b>
+        </article>
       </div>
+    </section>
 
-      <!-- Preparation is intentionally promoted to the first shortcut. -->
-      <section class="shortcuts-panel" aria-labelledby="shortcutsHeading">
-        <div class="audit-heading">
+    <section id="deniedPanel" class="panel denied-panel hidden" aria-live="polite">
+      <span class="eyebrow">CORE WORKSPACE ACCESS</span>
+      <h2>Access unavailable</h2>
+      <p>This workspace is available only to an active Mainnet Core Admin with an assigned Core Project, or an authorized Super Admin.</p>
+    </section>
+
+    <section id="workspacePanel" class="workspace-content hidden" aria-label="Authorized Core Project workspace">
+      <section class="selected-project panel" aria-labelledby="projectName">
+        <div class="project-heading">
+          <div class="project-heading-copy">
+            <span class="eyebrow">SERVER-AUTHORIZED CORE PROJECT</span>
+            <h2 id="projectName">Core Project</h2>
+            <p id="projectMeta">Loading the authorized Mainnet Core Project…</p>
+          </div>
+          <label id="projectPickerWrap" class="project-picker hidden">
+            <span>Select Core Project</span>
+            <select id="projectPicker" aria-label="Select Mainnet Core Project"></select>
+          </label>
+        </div>
+        <div class="project-stats" aria-label="Selected Core Project summary">
+          <article><span>Project status</span><b id="projectStatus">—</b></article>
+          <article><span>Core slot</span><b id="coreSlot">—</b></article>
+          <article><span>Verified liquidity</span><b id="verifiedLiquidity">—</b></article>
+          <article><span>Treasury status</span><b id="treasuryStatus">—</b></article>
+        </div>
+        <section class="readiness-section" aria-labelledby="readinessTitle">
+          <div class="section-heading compact-heading">
+            <div>
+              <span class="eyebrow">PROJECT CONTROL</span>
+              <h2 id="readinessTitle">Core Readiness Snapshot</h2>
+              <p>Live status returned by the trusted Mainnet Core Project workspace.</p>
+            </div>
+          </div>
+          <div class="readiness-grid">
+            <article class="readiness-card"><span class="readiness-icon">◈</span><div><b>Project Overview</b><small id="overviewState" class="state">WAITING FOR DATA</small></div></article>
+            <article class="readiness-card"><span class="readiness-icon">▤</span><div><b>Treasury &amp; Liquidity</b><small id="treasuryState" class="state">WAITING FOR DATA</small></div></article>
+            <article class="readiness-card"><span class="readiness-icon">◇</span><div><b>Staking &amp; Rewards</b><small id="stakingState" class="state locked">WAITING FOR DATA</small></div></article>
+            <article class="readiness-card readiness-card-pending"><span class="readiness-icon">⇄</span><div><b>Core Treasury Disbursement</b><small id="withdrawalsState" class="state locked">NOT IMPLEMENTED</small></div></article>
+          </div>
+        </section>
+
+        <div class="project-toolbar">
           <div>
-            <span class="eyebrow">DIRECT WORKSPACE ACCESS</span>
-            <h2 id="shortcutsHeading">Core Administration Shortcuts</h2>
-            <p>Open existing secured modules. Every destination applies its own server-side role, project-scope and AAL2 checks.</p>
+            <b>Selected project operations</b>
+            <span>All records and controls remain limited to the project shown above.</span>
+          </div>
+          <button id="refreshButton" class="secondary-button" type="button">Refresh</button>
+        </div>
+      </section>
+
+      <section class="quick-access-section" aria-labelledby="quickAccessTitle">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">CORE PROJECT SHORTCUTS</span>
+            <h2 id="quickAccessTitle">Quick Access</h2>
+            <p>Open frequently used Core modules permitted by your current role.</p>
           </div>
         </div>
-        <div class="shortcut-grid">
-          <a class="shortcut-link shortcut-link-primary hidden" data-required-roles="super_admin,core_admin" href="admin-core-project-preparation.html">
-            <span class="shortcut-mark" aria-hidden="true">✦</span>
-            <span class="shortcut-copy"><b>Core Project Preparation</b><span>Prepare project information, submit evidence, complete independent reviews and verify readiness before liquidity.</span><small class="shortcut-action">Open Project Preparation ↗</small></span>
+        <div class="quick-access-grid">
+          <a class="quick-access-card quick-access-primary hidden" data-required-roles="super_admin,core_admin" href="admin-core-project-preparation.html">
+            <span class="quick-access-mark">P</span>
+            <span class="quick-access-copy"><b>Core Project Preparation</b><small>Prepare project information, evidence and independent reviews.</small></span>
+            <span class="quick-arrow" aria-hidden="true">↗</span>
           </a>
-
-          <a class="shortcut-link hidden" data-required-roles="super_admin,approval_admin,finance_admin" href="admin-core-treasury.html">
-            <span class="shortcut-mark" aria-hidden="true">＋</span>
-            <span class="shortcut-copy"><b>Core Add Liquidity · Readiness &amp; Configuration</b><span>Open the existing Core treasury workspace to review the required-liquidity target and receiving-wallet alignment. This is configuration/readiness only; it does not start a Pi U2A contribution.</span><small class="shortcut-action">Open Core Treasury Configuration ↗</small></span>
+          <a class="quick-access-card hidden" data-required-roles="super_admin,approval_admin,finance_admin" href="admin-core-lifecycle.html">
+            <span class="quick-access-mark">L</span>
+            <span class="quick-access-copy"><b>Core Project Lifecycle</b><small>Review readiness, treasury gates and activation.</small></span>
+            <span class="quick-arrow" aria-hidden="true">↗</span>
           </a>
-
-          <article class="shortcut-link shortcut-link-disabled hidden" data-required-roles="super_admin,finance_admin,approval_admin" aria-disabled="true">
-            <span class="shortcut-mark" aria-hidden="true">⇩</span>
-            <span class="shortcut-copy"><b>Core Investor Withdrawal Review</b><span>The dedicated Core-only review queue and project-scoped decision RPC are not yet available. The global Withdrawal Review route is intentionally not reused because it includes other project classes.</span><small class="shortcut-status">CORE-ONLY ROUTE PENDING</small></span>
-          </article>
-
-          <a class="shortcut-link hidden" data-required-roles="super_admin,registry_admin,core_admin" href="admin-project-registry.html">
-            <span class="shortcut-mark" aria-hidden="true">⌂</span>
-            <span class="shortcut-copy"><b>Project Registry</b><span>Core project registry and scope administration.</span></span>
+          <a class="quick-access-card hidden" data-required-roles="super_admin,approval_admin,finance_admin" href="admin-core-treasury.html">
+            <span class="quick-access-mark">T</span>
+            <span class="quick-access-copy"><b>Core Treasury Configuration</b><small>Configure the Core liquidity target and check receiving-wallet alignment.</small></span>
+            <span class="quick-arrow" aria-hidden="true">↗</span>
           </a>
-          <a class="shortcut-link hidden" data-required-roles="super_admin" href="admin-core-team.html">
-            <span class="shortcut-mark" aria-hidden="true">♙</span>
-            <span class="shortcut-copy"><b>Core Team</b><span>Official Core Team invitations and membership.</span></span>
-          </a>
-          <a class="shortcut-link hidden" data-required-roles="super_admin,approval_admin,finance_admin" href="admin-core-lifecycle.html">
-            <span class="shortcut-mark" aria-hidden="true">◈</span>
-            <span class="shortcut-copy"><b>Core Lifecycle</b><span>Treasury readiness and Core Project activation.</span></span>
-          </a>
-          <a class="shortcut-link hidden" data-required-roles="super_admin,approval_admin,finance_admin" href="admin-staking-contract-v2.html">
-            <span class="shortcut-mark" aria-hidden="true">◇</span>
-            <span class="shortcut-copy"><b>Staking Contract V2</b><span>Review and publish approved Core staking terms.</span></span>
+          <a class="quick-access-card hidden" data-required-roles="super_admin,approval_admin,finance_admin" href="admin-staking-contract-v2.html">
+            <span class="quick-access-mark">S</span>
+            <span class="quick-access-copy"><b>Core Staking Contract V2</b><small>Review and publish approved Core staking terms.</small></span>
+            <span class="quick-arrow" aria-hidden="true">↗</span>
           </a>
         </div>
       </section>
 
-
-      <div class="section-title">
-        <div>
-          <span class="eyebrow">PROJECT CONTROL</span>
-          <h2>Project management</h2>
-          <p>Workspace permissions are enforced by the Mainnet security layer.</p>
-        </div>
-        <button id="refreshButton" class="secondary-button" type="button">Refresh</button>
-      </div>
-
-      <div class="feature-grid">
-        <article class="feature">
-          <div class="feature-icon">◈</div>
-          <h3>Project Overview</h3>
-          <p>Project identity, approval status, lifecycle and activation readiness.</p>
-          <span id="overviewState" class="state">WAITING FOR DATA</span>
-        </article>
-
-        <article class="feature">
-          <div class="feature-icon">▤</div>
-          <h3>Treasury &amp; Liquidity</h3>
-          <p>Verified liquidity, treasury configuration and transaction readiness. Financial writes remain on trusted server workflows.</p>
-          <span id="treasuryState" class="state">WAITING FOR DATA</span>
-        </article>
-
-        <article class="feature">
-          <div class="feature-icon">◇</div>
-          <h3>Staking &amp; Rewards</h3>
-          <p>Published staking terms, active stakes and current staking readiness data.</p>
-          <span id="stakingState" class="state">WAITING FOR DATA</span>
-        </article>
-
-        <article class="feature">
-          <div class="feature-icon">▧</div>
-          <h3>Project Updates</h3>
-          <p>Publish progress updates and milestones, attach evidence, and review this project's public timeline.</p>
-          <span id="updatesState" class="state locked">CHECKING PUBLISHER PERMISSION</span>
-          <a id="openProjectUpdatesLink" class="feature-link hidden" href="admin-project-updates.html">Open Project Updates</a>
-          <p id="updatesHint" class="feature-hint" aria-live="polite">Publisher access has not yet been checked.</p>
-        </article>
-
-        <article class="feature">
-          <div class="feature-icon">⚖</div>
-          <h3>Project Updates Moderation</h3>
-          <p>Review reported updates and record moderation decisions. This function is restricted to Super Admin.</p>
-          <span class="state locked">SUPER ADMIN ONLY</span>
-          <a id="openModerationLink" class="feature-link hidden" href="admin-project-updates-moderation.html">Open Moderation Queue</a>
-        </article>
-
-        <article class="feature feature-unavailable">
-          <div class="feature-icon">⇄</div>
-          <h3>Core Treasury Disbursement</h3>
-          <p>A separate project-custody request, reservation, independent approval and disbursement workflow is not yet implemented.</p>
-          <span id="withdrawalsState" class="state locked">NOT IMPLEMENTED</span>
-          <p class="feature-hint">This is not an investor capital/reward withdrawal and must not use the investor withdrawal ledger.</p>
-        </article>
-
-        <article class="feature">
-          <div class="feature-icon">⌁</div>
-          <h3>Governance &amp; Audit Trail</h3>
-          <p>Read-only history of authorized project actions and administrative decisions.</p>
-          <span id="auditState" class="state locked">CHECKING AUDIT ACCESS</span>
-        </article>
-      </div>
-
-      <section class="audit-panel" aria-labelledby="auditHeading">
-        <div class="audit-heading">
+      <section class="modules-section" aria-labelledby="modulesTitle">
+        <div class="section-heading modules-heading">
           <div>
-            <span class="eyebrow">READ-ONLY GOVERNANCE RECORD</span>
-            <h2 id="auditHeading">Project Governance &amp; Audit History</h2>
-            <p>Latest recorded Mainnet actions for the selected Core Project. This is a read-only view.</p>
+            <span class="eyebrow">CORE ADMINISTRATION WORKSPACE</span>
+            <h2 id="modulesTitle">Core Administration Modules</h2>
+            <p>Only Core Project functions are shown. Modules that are not yet implemented remain visibly locked.</p>
           </div>
-          <span id="auditCount" class="audit-count">—</span>
+          <span class="module-count">CORE ONLY</span>
         </div>
-        <div id="auditTrailStatus" class="audit-status" role="status" aria-live="polite">Loading authorized project history…</div>
-        <div id="auditTrailList" class="audit-list" aria-live="polite"></div>
+
+        <details class="module-category" open>
+          <summary>
+            <span class="category-icon">⌂</span>
+            <span class="category-copy"><b>Core Projects &amp; Preparation</b><small>Project identity, preparation, team and lifecycle governance.</small></span>
+            <span class="category-chevron" aria-hidden="true">⌄</span>
+          </summary>
+          <div class="category-content">
+            <div class="module-grid">
+              <a class="module-card hidden" data-required-roles="super_admin,core_admin" href="admin-core-project-preparation.html">
+                <span class="module-status authorized">CORE MODULE</span><span class="module-arrow">↗</span>
+                <h3>Core Project Preparation</h3><p>Complete the required preparation sections, attach evidence and follow independent review.</p>
+                <small>Super Admin / assigned Core Admin</small>
+              </a>
+              <a class="module-card hidden" data-required-roles="super_admin,approval_admin,finance_admin" href="admin-core-lifecycle.html">
+                <span class="module-status authorized">CORE GOVERNANCE</span><span class="module-arrow">↗</span>
+                <h3>Core Project Lifecycle</h3><p>Review server-authoritative readiness, treasury, liquidity and activation requirements for Core Slots 1–7.</p>
+                <small>Super Admin / Approval Admin / Finance Admin</small>
+              </a>
+              <a class="module-card hidden" data-required-roles="super_admin,registry_admin,core_admin" href="admin-project-registry.html">
+                <span class="module-status authorized">PROJECT-SCOPED</span><span class="module-arrow">↗</span>
+                <h3>Core Project Registry</h3><p>Open the existing registry controls. Core Admin operations remain restricted to the assigned Core Project.</p>
+                <small>Super Admin / Registry Admin / assigned Core Admin</small>
+              </a>
+              <a class="module-card hidden" data-required-roles="super_admin" href="admin-core-team.html">
+                <span class="module-status authorized">SUPER ADMIN</span><span class="module-arrow">↗</span>
+                <h3>Core Team</h3><p>Manage official Core Team invitations and membership for the seven reserved Core slots.</p>
+                <small>Super Admin only</small>
+              </a>
+            </div>
+          </div>
+        </details>
+
+        <details class="module-category">
+          <summary>
+            <span class="category-icon">＋</span>
+            <span class="category-copy"><b>Core Liquidity &amp; Treasury</b><small>Core liquidity target, receiving wallet and contribution readiness.</small></span>
+            <span class="category-chevron" aria-hidden="true">⌄</span>
+          </summary>
+          <div class="category-content">
+            <div class="module-grid">
+              <a class="module-card hidden" data-required-roles="super_admin,approval_admin,finance_admin" href="admin-core-treasury.html">
+                <span class="module-status authorized">AVAILABLE</span><span class="module-arrow">↗</span>
+                <h3>Core Treasury Configuration</h3><p>Configure each project's required-liquidity target and verify its alignment with the active Global Receiving Wallet.</p>
+                <small>Super Admin / Finance Admin configure · Approval Admin read-only</small>
+              </a>
+              <a class="module-card hidden" data-required-roles="super_admin,finance_admin,approval_admin" href="admin-global-wallet-registry.html">
+                <span class="module-status authorized">CORE DEPENDENCY</span><span class="module-arrow">↗</span>
+                <h3>Global Receiving Wallet</h3><p>Inspect the shared receiving-wallet verification and Governance activation process required by Core liquidity.</p>
+                <small>Destination enforces its own financial-control permissions</small>
+              </a>
+              <article class="module-card module-card-locked hidden" data-required-roles="super_admin,core_admin,approval_admin,finance_admin">
+                <span class="module-status pending">U2A FLOW PENDING</span><span class="module-arrow lock-mark">⊘</span>
+                <h3>Core Add Liquidity</h3><p>Pioneer-initiated Pi U2A contribution and Core liquidity payment history. The dedicated App flow and release gate are not yet enabled.</p>
+                <small>Not a Treasury configuration action · No Pi payment can be started here</small>
+              </article>
+              <article class="module-card module-card-locked hidden" data-required-roles="super_admin,finance_admin,approval_admin">
+                <span class="module-status pending">NOT IMPLEMENTED</span><span class="module-arrow lock-mark">⊘</span>
+                <h3>Core Treasury Disbursement</h3><p>Project-purpose custody request, reservation, independent approval and disbursement workflow.</p>
+                <small>Separate from investor capital/reward withdrawals</small>
+              </article>
+            </div>
+          </div>
+        </details>
+
+        <details class="module-category">
+          <summary>
+            <span class="category-icon">◇</span>
+            <span class="category-copy"><b>Core Staking &amp; Investor Withdrawals</b><small>Published Core terms, stake-linked withdrawal review and reserve controls.</small></span>
+            <span class="category-chevron" aria-hidden="true">⌄</span>
+          </summary>
+          <div class="category-content">
+            <div class="module-grid">
+              <a class="module-card hidden" data-required-roles="super_admin,approval_admin,finance_admin" href="admin-staking-contract-v2.html">
+                <span class="module-status authorized">AVAILABLE</span><span class="module-arrow">↗</span>
+                <h3>Core Staking Contract V2</h3><p>Review approved term versions and publish through the secured Core term-publication gate.</p>
+                <small>Super Admin / Approval Admin / Finance Admin</small>
+              </a>
+              <article class="module-card module-card-locked hidden" data-required-roles="super_admin,finance_admin,approval_admin">
+                <span class="module-status pending">CORE-ONLY QUEUE PENDING</span><span class="module-arrow lock-mark">⊘</span>
+                <h3>Core Investor Withdrawal Review</h3><p>Core-only capital/reward withdrawal queue and project-scoped review decisions are not yet implemented. The global Withdrawal Review queue is not reused here.</p>
+                <small>Requires Core-only queue/RPC and WLR reservation controls</small>
+              </article>
+            </div>
+          </div>
+        </details>
+
+        <details class="module-category">
+          <summary>
+            <span class="category-icon">⚖</span>
+            <span class="category-copy"><b>Core Updates &amp; Governance Records</b><small>Project announcements, moderation and read-only audit history.</small></span>
+            <span class="category-chevron" aria-hidden="true">⌄</span>
+          </summary>
+          <div class="category-content">
+            <div class="module-grid">
+              <article class="module-card">
+                <span id="updatesState" class="module-status">CHECKING PUBLISHER ACCESS</span><span class="module-arrow">▧</span>
+                <h3>Core Project Updates</h3><p id="updatesHint">Publisher access is checked against the authenticated Admin's active Mainnet Core publisher grant.</p>
+                <a id="openProjectUpdatesLink" class="inline-module-link hidden" href="admin-project-updates.html">Open Project Updates ↗</a>
+              </article>
+              <article class="module-card module-card-locked">
+                <span class="module-status pending">SUPER ADMIN</span><span class="module-arrow lock-mark">⌁</span>
+                <h3>Core Updates Moderation</h3><p>Review reported project updates and record moderation decisions.</p>
+                <a id="openModerationLink" class="inline-module-link hidden" href="admin-project-updates-moderation.html">Open Moderation Queue ↗</a>
+              </article>
+              <article class="module-card">
+                <span id="auditState" class="module-status">CHECKING AUDIT ACCESS</span><span class="module-arrow">✓</span>
+                <h3>Core Governance &amp; Audit Trail</h3><p>Read-only history of authorized actions and governance decisions for the selected Core Project.</p>
+                <small id="auditCount">—</small>
+              </article>
+            </div>
+            <section class="audit-panel" aria-labelledby="auditHeading">
+              <div class="audit-heading">
+                <div><h3 id="auditHeading">Project Governance &amp; Audit History</h3><p>Latest recorded Mainnet actions for the selected Core Project. Read-only.</p></div>
+                <span class="audit-readonly">READ ONLY</span>
+              </div>
+              <div id="auditTrailStatus" class="audit-status" role="status" aria-live="polite">Loading authorized project history…</div>
+              <div id="auditTrailList" class="audit-list" aria-live="polite"></div>
+            </section>
+          </div>
+        </details>
       </section>
 
-      <div class="notice">
-        <b>Financial safety</b>
-        <span>Core Admins cannot move Treasury funds or approve withdrawals. Finance Admin performs initial review; only Super Admin can make the final approval decision. No payout is enabled from this workspace.</span>
-      </div>
-      <div class="notice muted">
-        <b>Feature availability</b>
-        <span>Project Updates readiness is confirmed against the authenticated Admin's active Mainnet publisher grants. Core Add Liquidity U2A remains locked until its dedicated Pioneer App flow and API release gates are complete. Core Investor Withdrawal Review remains unavailable until a Core-only queue, project-scoped decision guard and WLR reservation are implemented. Core Treasury Disbursement is a separate capability and is not implemented here. This page does not simulate submissions or write financial records directly.</span>
-      </div>
+      <section class="security-note">
+        <span class="security-note-icon" aria-hidden="true">✓</span>
+        <div><b>Core financial safety boundary</b><p>Core Add Liquidity is a Pioneer-initiated U2A contribution, not an Admin transfer. Investor capital/reward withdrawals are stake-linked and must use a Core-only review/reserve contract. Core Treasury Disbursement is a separate project-custody workflow. No Pi payment, payout or direct financial-table write is performed by this workspace.</p></div>
+      </section>
     </section>
+
+    <footer class="page-footer">
+      <img src="images/file_00000000064c7246ae2d8ac819ddf9fc.png" alt="" loading="lazy">
+      <b>ALBUKHR INVESTMENT LIMITED</b>
+      <span>Core Project Workspace · Mainnet</span>
+    </footer>
   </main>
 </body>
 </html>
