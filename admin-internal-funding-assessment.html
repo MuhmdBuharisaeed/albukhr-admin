@@ -167,11 +167,11 @@ function activeRoles(){
 }
 
 function canReviewFunding(){
-  return activeRoles().some(r=>["super_admin","approval_admin","finance_admin","internal_admin"].includes(r));
+  return activeRoles().some(r=>["super_admin","approval_admin","finance_admin"].includes(r));
 }
 
 function canApproveLiquidity(){
-  return activeRoles().some(r=>["super_admin","finance_admin","internal_admin"].includes(r));
+  return activeRoles().some(r=>["super_admin","finance_admin"].includes(r));
 }
 
 function fundingPlan(project){
