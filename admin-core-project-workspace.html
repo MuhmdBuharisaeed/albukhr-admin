@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#075f35">
   <meta name="robots" content="noindex,nofollow">
   <title>ALBUKHR — Core Project Workspace</title>
-  <link rel="stylesheet" href="css/admin-core-project-workspace.css?v=20261212-core-control-center-v1.1">
+  <link rel="stylesheet" href="css/admin-core-project-workspace.css?v=20261212-core-withdraw-contract-v1.2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="js/core/environment-core.js" defer></script>
   <script src="js/core/supabase-core.js" defer></script>
@@ -107,7 +107,7 @@
             <article class="readiness-card"><span class="readiness-icon">◈</span><div><b>Project Overview</b><small id="overviewState" class="state">WAITING FOR DATA</small></div></article>
             <article class="readiness-card"><span class="readiness-icon">▤</span><div><b>Treasury &amp; Liquidity</b><small id="treasuryState" class="state">WAITING FOR DATA</small></div></article>
             <article class="readiness-card"><span class="readiness-icon">◇</span><div><b>Staking &amp; Rewards</b><small id="stakingState" class="state locked">WAITING FOR DATA</small></div></article>
-            <article class="readiness-card readiness-card-pending"><span class="readiness-icon">⇄</span><div><b>Core Treasury Disbursement</b><small id="withdrawalsState" class="state locked">NOT IMPLEMENTED</small></div></article>
+            <article class="readiness-card readiness-card-pending"><span class="readiness-icon">⇧</span><div><b>Core Withdraw</b><small id="withdrawalsState" class="state locked">NOT IMPLEMENTED</small><small class="readiness-caption">Treasury Disbursement · project custody</small></div></article>
           </div>
         </section>
 
@@ -144,6 +144,11 @@
             <span class="quick-access-copy"><b>Core Treasury Configuration</b><small>Configure the Core liquidity target and check receiving-wallet alignment.</small></span>
             <span class="quick-arrow" aria-hidden="true">↗</span>
           </a>
+          <article class="quick-access-card quick-access-card-locked" aria-disabled="true">
+            <span class="quick-access-mark">W</span>
+            <span class="quick-access-copy"><b>Core Withdraw</b><small>Project-purpose withdrawal from an eligible, verified custody account. Contract frozen; implementation/release pending.</small></span>
+            <span class="quick-status">NOT LIVE</span>
+          </article>
           <a class="quick-access-card hidden" data-required-roles="super_admin,approval_admin,finance_admin" href="admin-staking-contract-v2.html">
             <span class="quick-access-mark">S</span>
             <span class="quick-access-copy"><b>Core Staking Contract V2</b><small>Review and publish approved Core staking terms.</small></span>
@@ -197,7 +202,7 @@
         <details class="module-category">
           <summary>
             <span class="category-icon">＋</span>
-            <span class="category-copy"><b>Core Liquidity &amp; Treasury</b><small>Core liquidity target, receiving wallet and contribution readiness.</small></span>
+            <span class="category-copy"><b>Core Financial Operations</b><small>Core Add Liquidity, project-custody withdrawals, custody/reserves and financial audit boundaries.</small></span>
             <span class="category-chevron" aria-hidden="true">⌄</span>
           </summary>
           <div class="category-content">
@@ -217,10 +222,23 @@
                 <h3>Core Add Liquidity</h3><p>Pioneer-initiated Pi U2A contribution and Core liquidity payment history. The dedicated App flow and release gate are not yet enabled.</p>
                 <small>Not a Treasury configuration action · No Pi payment can be started here</small>
               </article>
-              <article class="module-card module-card-locked hidden" data-required-roles="super_admin,finance_admin,approval_admin">
-                <span class="module-status pending">NOT IMPLEMENTED</span><span class="module-arrow lock-mark">⊘</span>
-                <h3>Core Treasury Disbursement</h3><p>Project-purpose custody request, reservation, independent approval and disbursement workflow.</p>
-                <small>Separate from investor capital/reward withdrawals</small>
+              <article class="module-card module-card-locked module-card-core-withdraw hidden" data-required-roles="super_admin,finance_admin,approval_admin" aria-disabled="true">
+                <span class="module-status pending">CONTRACT FROZEN · IMPLEMENTATION PENDING</span><span class="module-arrow lock-mark">⊘</span>
+                <h3>Core Withdraw <small class="formal-name">Treasury Disbursement</small></h3>
+                <p>Project-authorized outgoing use of verified project custody funds for a documented and approved project purpose. This is not an investor withdrawal and not an Add Liquidity reversal.</p>
+                <div class="withdraw-contract-grid">
+                  <div><b>Potential source classes</b><span>Operating / General Treasury only where the approved budget, purpose policy and verified custody account permit the spend.</span></div>
+                  <div><b>Restricted by default</b><span>Principal, RR, WLR, Escrow and Payout Clearing. No fallback to an unrestricted Treasury balance.</span></div>
+                  <div><b>Required controls</b><span>Current evidence and snapshot, independent maker-checker, atomic reservation, verified settlement evidence and append-only debit/audit ledger.</span></div>
+                  <div><b>Request record</b><span>Project, custody account, PI amount, purpose, budget and beneficiary references, reason and idempotency key.</span></div>
+                </div>
+                <div class="withdraw-state-line"><b>Frozen state sequence</b><span>draft → pending_review → approved → reserved → execution_pending → processing → paid</span></div>
+                <small>No live disbursement RPC, request screen or transfer adapter is available in the inspected Mainnet baseline. Approval alone never means paid. An uncertain execution must be reconciled before retry.</small>
+              </article>
+              <article class="module-card module-card-locked hidden" data-required-roles="super_admin,finance_admin,approval_admin" aria-disabled="true">
+                <span class="module-status pending">READINESS / CUSTODY GATE</span><span class="module-arrow lock-mark">⊘</span>
+                <h3>Core Custody &amp; Reserves</h3><p>Separate Principal, Reward Reserve, Withdrawal Liquidity Reserve, Operating, Escrow, General Treasury and Payout Clearing. Every account and snapshot requires its own verified evidence.</p>
+                <small>Readiness must use fresh, digest-valid custody evidence; no direct browser table access.</small>
               </article>
             </div>
           </div>
@@ -229,7 +247,7 @@
         <details class="module-category">
           <summary>
             <span class="category-icon">◇</span>
-            <span class="category-copy"><b>Core Staking &amp; Investor Withdrawals</b><small>Published Core terms, stake-linked withdrawal review and reserve controls.</small></span>
+            <span class="category-copy"><b>Core Staking &amp; Investor Withdrawals</b><small>Staking terms and investors’ own stake-linked capital/reward withdrawal controls — not Core Withdraw.</small></span>
             <span class="category-chevron" aria-hidden="true">⌄</span>
           </summary>
           <div class="category-content">
@@ -241,7 +259,7 @@
               </a>
               <article class="module-card module-card-locked hidden" data-required-roles="super_admin,finance_admin,approval_admin">
                 <span class="module-status pending">CORE-ONLY QUEUE PENDING</span><span class="module-arrow lock-mark">⊘</span>
-                <h3>Core Investor Withdrawal Review</h3><p>Core-only capital/reward withdrawal queue and project-scoped review decisions are not yet implemented. The global Withdrawal Review queue is not reused here.</p>
+                <h3>Core Investor Withdrawal Review</h3><p>For stakers only: Core-only capital/reward withdrawal queue and project-scoped review decisions. This is separate from the project owner’s Core Withdraw request.</p>
                 <small>Requires Core-only queue/RPC and WLR reservation controls</small>
               </article>
             </div>
@@ -286,7 +304,7 @@
 
       <section class="security-note">
         <span class="security-note-icon" aria-hidden="true">✓</span>
-        <div><b>Core financial safety boundary</b><p>Core Add Liquidity is a Pioneer-initiated U2A contribution, not an Admin transfer. Investor capital/reward withdrawals are stake-linked and must use a Core-only review/reserve contract. Core Treasury Disbursement is a separate project-custody workflow. No Pi payment, payout or direct financial-table write is performed by this workspace.</p></div>
+        <div><b>Core financial safety boundary</b><p>Core Add Liquidity is a Pioneer-initiated U2A contribution. Investor capital/reward withdrawals belong to stakers and remain stake-linked. Core Withdraw is the project owner’s custody-backed Treasury Disbursement for an approved project purpose. It must use eligible custody funds, independent maker-checker review, a reservation and verified settlement evidence; it never debits <code>project_treasury.verified_liquidity</code>. This workspace does not send Pi or write financial tables directly.</p></div>
       </section>
     </section>
 
